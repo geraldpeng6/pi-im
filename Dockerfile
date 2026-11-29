@@ -12,10 +12,6 @@ ENV NODE_ENV=production \
     IM_WORK_DIR=/workspace \
     IM_HOST=0.0.0.0 \
     IM_PORT=8791
-# bash/git/ripgrep back the agent's own shell tool.
-RUN apt-get update \
- && apt-get install -y --no-install-recommends bash git ripgrep ca-certificates \
- && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build --chown=node:node /app/package.json ./package.json
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
