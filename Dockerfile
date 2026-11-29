@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build && npm prune --omit=dev && npm cache clean --force
+RUN npx vite build && npx tsx scripts/build-server.ts && npm prune --omit=dev --ignore-scripts
 
 FROM node:26-bookworm-slim AS runtime
 ENV NODE_ENV=production \
@@ -12,7 +12,7 @@ ENV NODE_ENV=production \
     IM_WORK_DIR=/workspace \
     IM_HOST=0.0.0.0 \
     IM_PORT=8791
-# git/bash/ripgrep are used by the agent's own shell tool inside the container.
+# bash/git/ripgrep back the agent's own shell tool.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends bash git ripgrep ca-certificates \
  && rm -rf /var/lib/apt/lists/*
