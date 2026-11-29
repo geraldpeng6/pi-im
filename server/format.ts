@@ -10,6 +10,7 @@ export interface ChatTool {
   isError?: boolean;
   result?: string;
   durationMs?: number;
+  plugin?: { id: string; layout?: string };
 }
 
 export interface ChatItem {
@@ -115,6 +116,7 @@ export function normalize(view: ConversationView, thread: { id: string; title: s
           status: "done" as const,
           result: result ? clip(blockText(result.content)) : undefined,
           isError: result?.isError,
+          plugin: (result?.details as { plugin?: { id: string; layout?: string } } | undefined)?.plugin,
         };
       });
       items.push({

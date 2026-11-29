@@ -23,6 +23,7 @@ export interface ChatTool {
   isError?: boolean;
   result?: string;
   durationMs?: number;
+  plugin?: { id: string; layout?: string };
 }
 
 export interface ChatItem {

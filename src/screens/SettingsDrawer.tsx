@@ -6,6 +6,7 @@ import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from "@/components/bas
 import { Switch } from "@/components/base/switch/switch";
 import { getToken } from "@app/lib/api";
 import type { Settings } from "@app/lib/types";
+import { tr, type Lang } from "@app/lib/text";
 
 interface SettingsProps {
   open: boolean;
@@ -18,9 +19,11 @@ interface SettingsProps {
   onInstall: () => void;
   ios: boolean;
   tokenAuth: boolean;
+  lang: Lang;
+  onLang: (lang: Lang) => void;
 }
 
-export function SettingsDrawer({ open, onClose, settings, onChange, onLogout, canInstall, installed, onInstall, ios, tokenAuth }: SettingsProps) {
+export function SettingsDrawer({ open, onClose, settings, onChange, onLogout, canInstall, installed, onInstall, ios, tokenAuth, lang, onLang }: SettingsProps) {
   const [copied, setCopied] = useState(false);
   const [permission, setPermission] = useState(typeof Notification !== "undefined" ? Notification.permission : "denied");
 
@@ -50,7 +53,14 @@ export function SettingsDrawer({ open, onClose, settings, onChange, onLogout, ca
       <DrawerBody>
         <div className="space-y-5">
           <section>
-            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">Appearance</p>
+            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">{tr(lang, "Language", "语言")}</p>
+            <div className="flex gap-1.5">
+              <Button variant={lang === "zh" ? "primary" : "secondary"} size="small" className="flex-1" onClick={() => onLang("zh")}>中文</Button>
+              <Button variant={lang === "en" ? "primary" : "secondary"} size="small" className="flex-1" onClick={() => onLang("en")}>English</Button>
+            </div>
+          </section>
+          <section>
+            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">{tr(lang, "Appearance", "外观")}</p>
             <div className="flex items-center justify-between rounded-2xl border border-border-button-default p-2.5">
               <span className="text-body-2-regular text-text-primary">Theme</span>
               <ThemeToggle appearance="segmented" size="small" />

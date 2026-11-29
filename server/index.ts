@@ -6,6 +6,7 @@ import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { LiveDoc, type ConversationId, type EntryId, type SubmissionId } from "@earendil-works/pi-durable";
 import { AUTH_MODE, DATA_DIR, HOST, MODEL_ID, PORT, ROOT, TOKEN, WORK_DIR } from "./config.ts";
 import * as catalog from "./catalog.ts";
+import { BOT, bot, markers, subscribeBot } from "./bot.ts";
 import { normalize } from "./format.ts";
 import {
   conversationFor,
@@ -62,6 +63,87 @@ app.get("/v1/session", async (_req, res) => {
 
 app.get("/v1/models", async (_req, res) => {
   res.json({ models: [{ id: MODEL_ID, label: "Pi", provider: "magpie" }], default: MODEL_ID });
+});
+
+function botPayload(view: Parameters<typeof normalize>[0]) {
+  return normalize(view, BOT, (id) => entryTime(BOT.id, id));
+}
+
+app.get("/v1/bot", async (_req, res) => {
+  const conv = await bot();
+  const harness = await getHarness();
+  const live = await harness.snapshot(LiveDoc, conv.id, ctx).catch(() => undefined);
+  res.json({ id: BOT.id, title: BOT.title, busy: Boolean(live?.run), failure: live?.runFailure?.reason });
+});
+
+app.get("/v1/bot/markers", async (_req, res) => {
+  res.json({ tasks: await markers() });
+});
+
+app.get("/v1/bot/messages", async (req, res) => {
+  const conv = await bot();
+  const limit = Math.min(Number(req.query.limit ?? 40), 100);
+  const maxEntryId = req.query.before ? ((Number(req.query.before) - 1) as EntryId) : undefined;
+  const page = await conv.entries({ order: "descending", ...(maxEntryId ? { maxEntryId } : {}) }, limit, undefined, ctx);
+  for (const entry of page.items) if (!entryTime(BOT.id, entry.id)) mark(BOT.id, entry.id);
+  const view = { conversation: { id: conv.id }, entries: [...page.items].reverse(), docs: {} } as Parameters<typeof normalize>[0];
+  const payload = botPayload(view);
+  res.json({ items: payload.items });
+});
+
+app.post("/v1/bot/messages", async (req, res) => {
+  const content = typeof req.body?.content === "string" ? req.body.content.trim() : "";
+  const requestId = typeof req.body?.requestId === "string" ? req.body.requestId.slice(0, 128) : "";
+  if (!content || !requestId) return res.status(400).json({ error: { code: "invalid", message: "content and requestId are required." } });
+  const whenBusy = req.body?.whenBusy === "followUp" ? "followUp" : "steer";
+  const conv = await bot();
+  const at = Date.now();
+  const submission = await conv.submit(
+    { type: "input", content, whenBusy, requestId, entry: { kind: "app.chat", data: { text: content, at, clientId: req.body?.clientId ?? requestId } } },
+    ctx,
+  );
+  res.status(202).json({ submissionId: submission.id, status: "queued", at });
+});
+
+app.post("/v1/bot/reset", async (_req, res) => {
+  const conv = await bot();
+  await conv.reset(undefined, ctx);
+  res.json({ ok: true });
+});
+
+app.post("/v1/bot/abort", async (_req, res) => {
+  const conv = await bot();
+  await conv.abort(ctx, { background: true });
+  res.json({ ok: true });
+});
+
+app.get("/v1/bot/stream", async (req, res) => {
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+  });
+  let seq = 0;
+  const send = (data: unknown) => {
+    if (res.writableEnded) return;
+    res.write(`id: ${++seq}\ndata: ${JSON.stringify(data)}\n\n`);
+  };
+  send({ type: "hello", at: Date.now() });
+  const conv = await bot();
+  const initial = await conv.watch(ctx);
+  send({ type: "snapshot", ...botPayload(initial.value) });
+  await initial.stop();
+  const unsubscribe = await subscribeBot((payload) => {
+    const view = (payload as { view: Parameters<typeof normalize>[0] }).view;
+    send({ type: "view", ...botPayload(view) });
+  });
+  const ping = setInterval(() => res.write(": ping\n\n"), 15_000);
+  req.on("close", () => {
+    clearInterval(ping);
+    unsubscribe();
+    res.end();
+  });
 });
 
 app.get("/v1/threads", async (_req, res) => {

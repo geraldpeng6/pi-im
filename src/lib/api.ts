@@ -52,7 +52,7 @@ export interface StreamHandlers {
 }
 
 /** Fetch-stream SSE reader with reconnect; EventSource cannot send bearer auth. */
-export function openStream(threadId: string, handlers: StreamHandlers): () => void {
+export function openStream(path: string, handlers: StreamHandlers): () => void {
   const abort = new AbortController();
   let attempt = 0;
   let closed = false;
@@ -61,7 +61,7 @@ export function openStream(threadId: string, handlers: StreamHandlers): () => vo
     if (closed) return;
     const token = getToken();
     try {
-      const response = await fetch(`/v1/threads/${threadId}/stream`, {
+      const response = await fetch(path, {
         headers: { authorization: `Bearer ${token ?? ""}`, accept: "text/event-stream" },
         signal: abort.signal,
       });
