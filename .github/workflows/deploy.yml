@@ -1,8 +1,7 @@
 name: deploy
 
-# Coolify is tailnet-only, so a GitHub-hosted runner cannot reach its webhook.
-# Run this manually once the repo has a route to the host (self-hosted runner or a
-# public webhook URL).
+# Coolify is tailnet-only; GitHub-hosted runners cannot reach it. This workflow is a
+# best-effort trigger and never fails the build; deploy manually when it warns.
 on:
   workflow_dispatch:
 
@@ -12,7 +11,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - name: Trigger Coolify
         env:
@@ -22,4 +21,6 @@ jobs:
             echo "::warning::COOLIFY_WEBHOOK secret is missing; deploy manually (docs/deploy.md)."
             exit 0
           fi
-          curl -fsS -X POST "$WEBHOOK" -H 'Content-Type: application/json' -d '{}'
+          if ! curl -fsS --max-time 20 -X POST "$WEBHOOK" -H 'Content-Type: application/json' -d '{}'; then
+            echo "::warning::Webhook unreachable from this runner; deploy manually (docs/deploy.md)."
+          fi
