@@ -31,3 +31,10 @@ export const TOKEN = (() => {
 export const THREADS_FILE = path.join(DATA_DIR, "threads.json");
 export const MARKS_FILE = path.join(DATA_DIR, "marks.json");
 export const DB_FILE = path.join(DATA_DIR, "pi.sqlite");
+
+export const APPS_CATALOG_FILE = process.env.IM_APPS_CATALOG ?? path.join(ROOT, "apps", "catalog.json");
+export const APPS_FILE = path.join(DATA_DIR, "apps.json");
+export const APP_PORT_BASE = (() => {
+  const base = Number(process.env.IM_APP_PORT_BASE ?? 9100);
+  return Number.isInteger(base) && base > 0 && base <= 65_436 ? base : 9100;
+})();

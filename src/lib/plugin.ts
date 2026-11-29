@@ -25,6 +25,8 @@ export interface PluginManifest {
 }
 
 export interface PluginSummary extends PluginManifest {
+  /** Docker-backed app UI: no bridge, own origin, longer load window. */
+  external?: boolean;
   uiUrl: string;
 }
 

@@ -1,0 +1,31 @@
+{
+  "apps": [
+    {
+      "id": "open-webui",
+      "name": { "en": "Open WebUI", "zh": "Open WebUI" },
+      "description": { "en": "Chat with local and hosted models.", "zh": "和本地或托管模型对话。" },
+      "image": "ghcr.io/open-webui/open-webui:main",
+      "containerPort": 8080,
+      "env": { "WEBUI_AUTH": "false" },
+      "volume": "/app/backend/data",
+      "resource": { "memoryMb": 2048 }
+    },
+    {
+      "id": "it-tools",
+      "name": { "en": "IT Tools", "zh": "IT 工具箱" },
+      "description": { "en": "Handy developer converters and generators.", "zh": "常用的开发者转换与生成工具。" },
+      "image": "corentinth/it-tools:latest",
+      "containerPort": 80,
+      "resource": { "memoryMb": 256 }
+    },
+    {
+      "id": "uptime-kuma",
+      "name": { "en": "Uptime Kuma", "zh": "Uptime Kuma" },
+      "description": { "en": "Uptime and latency monitoring with alerts.", "zh": "带告警的可用性与延迟监控。" },
+      "image": "louislam/uptime-kuma:1",
+      "containerPort": 3001,
+      "volume": "/app/data",
+      "resource": { "memoryMb": 512 }
+    }
+  ]
+}

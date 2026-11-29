@@ -8,6 +8,8 @@ import { AUTH_MODE, DATA_DIR, HOST, MODEL_ID, PORT, ROOT, TOKEN, WORK_DIR } from
 import * as catalog from "./catalog.ts";
 import { BOT, bot, markers, subscribeBot } from "./bot.ts";
 import { pluginsRouter } from "./plugins/router.ts";
+import { appsRouter } from "./apps/router.ts";
+import { appsService } from "./apps/runtime.ts";
 import { normalize } from "./format.ts";
 import {
   conversationFor,
@@ -43,6 +45,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 app.use(pluginsRouter());
+app.use(await appsRouter(await appsService()));
 
 function threadOf(req: Request): Thread | undefined {
   return catalog.get(String(req.params.id ?? ""));

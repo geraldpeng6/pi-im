@@ -13,6 +13,7 @@ import {
 } from "@earendil-works/pi-durable";
 import { CodingTools } from "@earendil-works/pi-durable/tools";
 import { createPluginsExtension } from "./plugins/extension.ts";
+import { createAppsExtension } from "./apps/extension.ts";
 import { NodeExecutionEnv } from "@earendil-works/pi-durable/env/node";
 import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/node";
 import { obj, str } from "@earendil-works/pi-schema";
@@ -96,6 +97,8 @@ async function boot(): Promise<Harness> {
   registry.install(PiIm);
   const plugins = await createPluginsExtension();
   registry.install(plugins);
+  const apps = await createAppsExtension();
+  registry.install(apps);
   const storage = await openNodeSqliteStorage(DB_FILE);
   const harness = await Harness.open(
     storage,
@@ -106,7 +109,7 @@ async function boot(): Promise<Harness> {
       settings: {
         stream: { timeoutMs: 180_000 },
         retry: { maxRetries: 2 },
-        extensions: [CodingTools, PiIm, plugins],
+        extensions: [CodingTools, PiIm, plugins, apps],
       },
       env: ({ cwd }) => new NodeExecutionEnv({ cwd: cwd ?? WORK_DIR }),
       onReport: (report) => {

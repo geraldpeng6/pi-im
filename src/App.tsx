@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, getToken, setToken } from "@app/lib/api";
 import { defaultSettings, loadSettings, saveSettings } from "@app/lib/store";
-import { useLanguage } from "@app/lib/i18n";
+import { useT, useLanguage } from "@app/lib/i18n";
 import { Chat } from "@app/screens/Chat";
 import { Login } from "@app/screens/Login";
 import { SettingsDrawer } from "@app/screens/SettingsDrawer";
 import { BotRail } from "@app/components/BotRail";
+import { AppsPicker } from "@app/components/AppsPicker";
 import { PluginHost } from "@app/components/PluginHost";
 import type { BotState, TaskMark } from "@app/lib/bot-types";
 import { fetchPlugins, type PluginSummary } from "@app/lib/plugin";
+import { appToPlugin, fetchApps, type CatalogApp } from "@app/lib/apps";
 import type { Settings } from "@app/lib/types";
 
 type Phase = "boot" | "locked" | "ready";
@@ -28,10 +30,12 @@ export function App() {
   const [plugin, setPlugin] = useState<PluginSummary | null>(null);
   const [jumpTo, setJumpTo] = useState<number | null>(null);
   const [rail, setRail] = useState(false);
+  const [appsOpen, setAppsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [connection, setConnection] = useState<Connection>("dead");
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const { language: lang, setLanguage } = useLanguage();
+  const t = useT();
   const [authMode, setAuthMode] = useState<"token" | "none">("token");
   const [canInstall, setCanInstall] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -125,21 +129,33 @@ export function App() {
   const openPlugin = (id: string) => {
     const found = plugins.find((p) => p.id === id);
     if (found) { setPlugin(found); setRail(false); return; }
-    void fetchPlugins().then((data) => {
+    void fetchPlugins().then(async (data) => {
       setPlugins(data.plugins);
       const next = data.plugins.find((p) => p.id === id);
-      if (next) setPlugin(next);
+      if (next) { setPlugin(next); return; }
+      const apps = await fetchApps();
+      const app = apps.apps.find((entry) => entry.id === id);
+      const shape = app?.installed ? appToPlugin(app) : null;
+      if (shape) { setPlugin(shape); setRail(false); }
+      else setToast("Plugin not found");
     }).catch(() => setToast("Plugin not found"));
   };
-
+  const openApp = (app: CatalogApp) => {
+    const pluginShape = appToPlugin(app);
+    if (!pluginShape) return;
+    setPlugin(pluginShape);
+    setAppsOpen(false);
+    setRail(false);
+  };
   const updateSettings = (next: Settings) => { setSettings(next); saveSettings(next); };
+
   const install = async () => {
     if (!installEvent) return;
     await installEvent.prompt();
     const choice = await installEvent.userChoice;
     if (choice.outcome === "accepted") { setInstalled(true); setCanInstall(false); }
   };
-  const lock = () => { setToken(null); setPhase("locked"); setPlugin(null); setRail(false); };
+  const lock = () => { setToken(null); setPhase("locked"); setPlugin(null); setRail(false); setAppsOpen(false); };
   const active = phase === "ready";
 
   if (phase === "boot") return <div className="grid min-h-dvh place-items-center bg-background-secondary-default text-caption-1-regular text-text-tertiary">opening…</div>;
@@ -150,12 +166,12 @@ export function App() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_40rem_at_20%_-10%,color-mix(in_oklch,var(--color-accent-400)_12%,transparent),transparent_60%),radial-gradient(50rem_35rem_at_100%_110%,color-mix(in_oklch,var(--color-emerald-400)_9%,transparent),transparent_60%)]" />
       <div className="relative z-10 flex h-full w-full p-0 sm:p-3 md:gap-3">
         <aside className="hidden h-full w-[320px] shrink-0 overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default/72 shadow-xl backdrop-blur-2xl md:block">
-          <BotRail bot={bot} tasks={tasks} plugins={plugins} lang={lang} connection={connection} onNewTask={() => void newTask()} onOpenTask={openTask} onOpenPlugin={openPlugin} onSettings={() => setSettingsOpen(true)} />
+          <BotRail bot={bot} tasks={tasks} plugins={plugins} lang={lang} connection={connection} onNewTask={() => void newTask()} onOpenTask={openTask} onOpenPlugin={openPlugin} onOpenApps={() => setAppsOpen(true)} onSettings={() => setSettingsOpen(true)} />
         </aside>
 
         {rail ? (
           <div className="absolute inset-0 z-30 bg-background-primary-default md:hidden">
-            <BotRail bot={bot} tasks={tasks} plugins={plugins} lang={lang} connection={connection} onNewTask={() => void newTask()} onOpenTask={openTask} onOpenPlugin={openPlugin} onSettings={() => setSettingsOpen(true)} onClose={() => setRail(false)} />
+            <BotRail bot={bot} tasks={tasks} plugins={plugins} lang={lang} connection={connection} onNewTask={() => void newTask()} onOpenTask={openTask} onOpenPlugin={openPlugin} onOpenApps={() => setAppsOpen(true)} onSettings={() => setSettingsOpen(true)} onClose={() => setRail(false)} />
           </div>
         ) : null}
 
@@ -189,11 +205,13 @@ export function App() {
             plugin={plugin}
             lang={lang}
             theme={document.documentElement.classList.contains("dark") ? "dark" : "light"}
-            labels={{ loading: lang === "zh" ? "加载中…" : "Loading…", error: lang === "zh" ? "插件加载失败" : "Plugin failed to load", retry: lang === "zh" ? "重试" : "Retry", close: lang === "zh" ? "关闭" : "Close" }}
+            labels={{ loading: t("plugin.loading"), error: t("plugin.error"), retry: t("plugin.retry"), close: t("plugin.close") }}
             onClose={() => setPlugin(null)}
             onSay={(text) => setInject((prev) => ({ text, n: prev.n + 1 }))}
           />
         ) : null}
+
+        <AppsPicker open={appsOpen} onClose={() => setAppsOpen(false)} onOpen={openApp} />
 
         <SettingsDrawer
           open={settingsOpen}

@@ -1,0 +1,25 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Trigger Coolify
+        env:
+          WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+        run: |
+          test -n "$WEBHOOK" || { echo "COOLIFY_WEBHOOK secret is missing"; exit 1; }
+          curl -fsS -X POST "$WEBHOOK" -H 'Content-Type: application/json' -d '{}'

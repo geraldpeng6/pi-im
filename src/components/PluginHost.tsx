@@ -113,9 +113,9 @@ export function PluginHost({ plugin, lang, theme, labels, onClose, onSay, onLayo
 
   useEffect(() => {
     if (loaded) return;
-    const timer = setTimeout(() => setFailed(true), 12_000);
+    const timer = setTimeout(() => setFailed(true), plugin.external ? 60_000 : 12_000);
     return () => clearTimeout(timer);
-  }, [loaded, nonce]);
+  }, [loaded, nonce, plugin.external]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -199,7 +199,7 @@ export function PluginHost({ plugin, lang, theme, labels, onClose, onSay, onLayo
             ref={frame}
             title={title}
             src={plugin.uiUrl}
-            sandbox="allow-scripts allow-forms allow-popups"
+            sandbox={plugin.external ? "allow-scripts allow-same-origin allow-forms allow-popups" : "allow-scripts allow-forms allow-popups"}
             referrerPolicy="no-referrer"
             onLoad={() => {
               setLoaded(true);

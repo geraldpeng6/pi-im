@@ -1,8 +1,9 @@
-import { RiAddLine, RiPushpin2Line, RiSettings3Line, RiSparkling2Line } from "@remixicon/react";
+import { RiAddLine, RiAppStoreLine, RiPushpin2Line, RiSettings3Line, RiSparkling2Line } from "@remixicon/react";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Button } from "@/components/base/buttons/button";
 import { IconButton } from "@/components/base/buttons/icon-button";
 import { pick, tr, type Lang } from "@app/lib/text";
+import { useT } from "@app/lib/i18n";
 import { cx } from "@/utils/cx";
 import type { BotState, TaskMark } from "@app/lib/bot-types";
 import type { PluginSummary } from "@app/lib/plugin";
@@ -14,13 +15,15 @@ interface BotRailProps {
   lang: Lang;
   connection: "live" | "retrying" | "dead";
   onNewTask: () => void;
+  onOpenApps: () => void;
   onOpenTask: (entryId: number) => void;
   onOpenPlugin: (id: string) => void;
   onSettings: () => void;
   onClose?: () => void;
 }
 
-export function BotRail({ bot, tasks, plugins, lang, connection, onNewTask, onOpenTask, onOpenPlugin, onSettings, onClose }: BotRailProps) {
+export function BotRail({ bot, tasks, plugins, lang, connection, onNewTask, onOpenTask, onOpenPlugin, onOpenApps, onSettings, onClose }: BotRailProps) {
+  const t = useT();
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       <header className="px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
@@ -63,6 +66,17 @@ export function BotRail({ bot, tasks, plugins, lang, connection, onNewTask, onOp
             </span>
           </button>
         ))}
+
+        <p className="px-2 pb-1 pt-4 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">{t("apps.title")}</p>
+        <button type="button" onClick={onOpenApps} className="mb-0.5 flex min-h-11 w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-background-secondary-default">
+          <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-background-secondary-default text-text-secondary">
+            <RiAppStoreLine className="size-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-caption-1-semibold text-text-primary">{t("apps.store")}</span>
+            <span className="block truncate text-caption-2-regular text-text-tertiary">{t("apps.storeHint")}</span>
+          </span>
+        </button>
       </div>
 
       <footer className="flex items-center justify-between border-t border-border-button-default/60 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-caption-2-regular text-text-tertiary">
