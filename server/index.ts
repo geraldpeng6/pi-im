@@ -4,7 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { LiveDoc, type ConversationId, type EntryId, type SubmissionId } from "@earendil-works/pi-durable";
-import { DATA_DIR, MODEL_ID, PORT, ROOT, TOKEN, WORK_DIR } from "./config.ts";
+import { DATA_DIR, HOST, MODEL_ID, PORT, ROOT, TOKEN, WORK_DIR } from "./config.ts";
 import * as catalog from "./catalog.ts";
 import { normalize } from "./format.ts";
 import {
@@ -242,8 +242,8 @@ app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: { code: "internal", message: error.message } });
 });
 
-const server = app.listen(PORT, "127.0.0.1", () => {
-  console.log(`pi-im on http://127.0.0.1:${PORT}`);
+const server = app.listen(PORT, HOST, () => {
+  console.log(`pi-im on http://${HOST}:${PORT}`);
   console.log(`token: ${TOKEN}`);
 });
 

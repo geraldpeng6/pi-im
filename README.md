@@ -42,6 +42,17 @@ Requires Node 22.19+ and a reachable OpenAI-compatible model endpoint. No cloud 
 - Local reply notifications (Notification API) while the app is open; sound is synthesized with Web Audio.
 - Install via the in-app prompt (Chromium) or Share → Add to Home Screen (iOS). Theme follows `prefers-color-scheme` until you pick one in Settings.
 
+## Remote access (Tailscale)
+
+Tailscale Serve gives the app a TLS origin scoped to your tailnet (Service Workers and install need HTTPS):
+
+```bash
+tailscale serve --bg 8791
+# https://<machine>.<tailnet>.ts.net/
+```
+
+Everything stays tailnet-only; the bearer token still gates `/v1`. Plain `http://<tailnet-ip>:8791/` works too when the server is started with `IM_HOST=0.0.0.0`, but has no Service Worker.
+
 ## API
 
 All `/v1/*` routes need `Authorization: Bearer <token>`.
