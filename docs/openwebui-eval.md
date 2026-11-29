@@ -12,7 +12,7 @@ separate container, volume and port. No code integration with Pi IM yet.
 | Image | `ghcr.io/open-webui/open-webui:main` (floating) |
 | Port | `0.0.0.0:8793` on the host, container `8080` |
 | Volume | `open-webui-data` -> `/app/backend/data` |
-| URL | `http://192.168.0.69:8793/` (LAN) and `https://npchy.tailbd35f2.ts.net:8444/` (tailnet only, `tailscale serve --https=8444`) |
+| URL | `http://192.168.0.69:8793/` (LAN, fastest) / `http://100.83.35.101:8446/` (tailnet HTTP) / `https://npchy.tailbd35f2.ts.net:8444/` (tailnet HTTPS, slower) |
 | Health | `GET /health`, Coolify healthcheck on the same path |
 | Sandbox | `open-terminal` app `37dvleqftvxgkijiej6iov3n`, `ghcr.io/open-webui/open-terminal:latest`, `127.0.0.1:8794`, volume `open-terminal-home` -> `/home/user` |
 
@@ -68,6 +68,30 @@ Gaps against the Pi IM target:
 
 Security: `WEBUI_AUTH=false` plus a LAN URL means anyone on the LAN or tailnet is admin, and the
 terminal acts as `user` in `/home/user`. Put auth in front before wider exposure.
+
+## Performance notes
+
+Measured 2026-11-29 from the Mac: OWUI answers the shell in ~5 ms over LAN and ~13 ms over
+`tailscale serve --http=8446`. The hostname URL over HTTPS costs ~210 ms **per request**: MagicDNS
+returns the public Funnel IPv6 addresses first and the browser waits for that attempt before
+falling back to the direct `100.83.35.101` path. OWUI issues ~15 API calls per view, so that
+fallback dominates the perceived lag; the server itself is idle (load 4 on 32 cores).
+
+Mitigations applied server-side (env): `ENABLE_OLLAMA_API=false` (the image has no Ollama, it
+failed a probe on every load), `ENABLE_FOLLOW_UP_GENERATION=false`, `ENABLE_TAGS_GENERATION=false`,
+`ENABLE_TITLE_GENERATION=false`, `ENABLE_COMMUNITY_SHARING=false`, `ENABLE_AUTOCOMPLETE_GENERATION=false`,
+`ENABLE_BASE_MODELS_CACHE=true`. The UI now makes fewer background model calls, but the transport
+RTT still dominates over Funnel.
+
+Per-device fix: map the hostname to the tailnet address in `/etc/hosts`, preferring the v4-mapped
+form so no AAAA fallback happens:
+
+```
+::ffff:100.83.35.101 npchy.tailbd35f2.ts.net
+```
+
+Note the browser must be told the Host (name), not use the bare IP, because `tailscale serve` HTTP
+fronts match on hostname; `https://100.83.35.101:8444` also fails certificate validation (no IP SAN).
 
 ## Upgrade / rollback
 
