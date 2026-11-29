@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # Build the client bundle and the bundled server.
 FROM node:26-bookworm-slim AS build
 WORKDIR /app
