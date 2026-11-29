@@ -17,6 +17,7 @@ export interface CreateAppOptions {
 export interface ContainerInfo {
   id: string;
   running: boolean;
+  health?: "starting" | "healthy" | "unhealthy" | "none";
 }
 
 /** Narrow Docker surface the runtime needs, so tests can swap it out. */
@@ -122,7 +123,8 @@ export function createDocker(socketPath = SOCKET): DockerDriver {
     async inspect(containerId) {
       try {
         const info = await docker.getContainer(containerId).inspect();
-        return { id: info.Id, running: Boolean(info.State?.Running) };
+        const health = info.State?.Health?.Status as ContainerInfo["health"];
+        return { id: info.Id, running: Boolean(info.State?.Running), ...(health ? { health } : {}) };
       } catch (error) {
         if (statusCode(error) === 404) return undefined;
         throw error;

@@ -55,16 +55,19 @@ class FakeDocker implements DockerDriver {
     const container = this.containers.get(id);
     if (!container) throw new Error("no such container");
     container.running = true;
+    this.busy.add(container.options.hostPort);
   }
 
   async stop(id: string): Promise<void> {
     this.calls.push(`stop:${id}`);
     const container = this.containers.get(id);
-    if (container) container.running = false;
+    if (container) { container.running = false; this.busy.delete(container.options.hostPort); }
   }
 
   async remove(id: string): Promise<void> {
     this.calls.push(`remove:${id}`);
+    const container = this.containers.get(id);
+    if (container) this.busy.delete(container.options.hostPort);
     this.containers.delete(id);
   }
 

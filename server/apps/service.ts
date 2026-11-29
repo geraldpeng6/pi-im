@@ -36,7 +36,7 @@ export interface AppsServiceDeps {
 }
 
 const PORT_SPAN = 100;
-const DEFAULT_TIMEOUT_MS = 180_000;
+const DEFAULT_TIMEOUT_MS = 300_000;
 const LOG_TAIL_DEFAULT = 200;
 const LOG_TAIL_MAX = 2000;
 
@@ -52,6 +52,12 @@ export async function probePort(port: number): Promise<boolean> {
   socket.once("connect", () => settle(true));
   socket.once("error", () => settle(false));
   return probed.promise;
+}
+
+function delay(ms: number): Promise<void> {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  setTimeout(resolve, ms);
+  return promise;
 }
 
 function messageOf(error: unknown): string {
@@ -155,6 +161,7 @@ export class AppsService {
       await this.store.update(spec.id, { containerId });
       phase = "start";
       await this.docker.start(containerId);
+      if (!(await this.waitReady(containerId, port, 240_000))) throw new Error(`App did not become healthy on port ${port} within 240 s.`);
     };
 
     const timeout = Promise.withResolvers<"timeout">();
@@ -233,6 +240,19 @@ export class AppsService {
     const lines = text.split("\n");
     if (lines.at(-1) === "") lines.pop();
     return lines.slice(-wanted).join("\n");
+  }
+
+  private async waitReady(containerId: string, port: number, timeoutMs: number): Promise<boolean> {
+    const deadline = Date.now() + timeoutMs;
+    await delay(300);
+    while (Date.now() < deadline) {
+      const info = await this.docker.inspect(containerId).catch(() => undefined);
+      if (!info?.running) return false;
+      if (info.health === "healthy") return true;
+      if (!info.health && (await this.probe(port))) return true;
+      await delay(500);
+    }
+    return false;
   }
 
   private async allocatePort(id: string): Promise<number> {
