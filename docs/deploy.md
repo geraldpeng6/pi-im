@@ -35,9 +35,12 @@ the tailnet only.
 - Volumes: `piimmainapp000000000001-data` → `/data` (SQLite, thread index, token),
   `piimmainapp000000000001-workspace` → `/workspace` (agent work root and uploads).
 - Environment: `IM_AUTH=none`, `IM_DATA_DIR=/data`, `IM_WORK_DIR=/workspace`,
-  `IM_HOST=0.0.0.0`, `MAGPIE_BASE_URL=http://host.docker.internal:3425/v1`.
+  `IM_HOST=::` (dual-stack), `MAGPIE_BASE_URL=http://host.docker.internal:3425/v1`.
 - `--add-host=host.docker.internal:host-gateway` is set as a custom docker run option.
 - Health check: `GET /healthz` on port `8791`, every 30 s.
+- `tailscale serve --bg --tcp 8792 tcp://127.0.0.1:8792` fronts the tailnet name on 8792
+  (the hostname also resolves to Funnel ingress addresses that only accept 80/443, so the
+  plain port needs the serve passthrough).
 
 Coolify's own proxy (Traefik) is set to `NONE` on this server because Caddy already owns
 `:80` for other services. The app is therefore reached straight through its published port,
