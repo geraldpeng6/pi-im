@@ -1,0 +1,15 @@
+{
+  "id": "system",
+  "version": 1,
+  "name": { "en": "System", "zh": "系统" },
+  "description": { "en": "Uptime, memory and disk on the host.", "zh": "主机运行时长、内存与磁盘。" },
+  "layout": "page",
+  "entry": "index.html",
+  "tools": [
+    {
+      "name": "status",
+      "description": "Host uptime, load, memory and root disk usage.",
+      "parameters": { "type": "object", "properties": {} }
+    }
+  ]
+}

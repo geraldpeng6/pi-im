@@ -1,0 +1,20 @@
+{
+  "id": "clock",
+  "version": 1,
+  "name": { "en": "World clock", "zh": "世界时钟" },
+  "description": { "en": "Times around the world, ticked locally.", "zh": "世界各地的时间，在你本地走秒。" },
+  "layout": "sheet",
+  "entry": "index.html",
+  "tools": [
+    {
+      "name": "now",
+      "description": "Current time in the plugin's zones (or given zones) as ISO timestamps.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "timezones": { "type": "array", "items": { "type": "string" }, "description": "IANA time zone names, e.g. Europe/Berlin." }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "notes",
+  "version": 1,
+  "name": { "en": "Notes", "zh": "笔记" },
+  "description": { "en": "Quick notes kept on this machine.", "zh": "存在这台机器上的随手笔记。" },
+  "layout": "sheet",
+  "entry": "index.html",
+  "tools": [
+    {
+      "name": "add",
+      "description": "Add a note and return it.",
+      "parameters": {
+        "type": "object",
+        "properties": { "text": { "type": "string", "description": "Note text, at most 500 characters." } },
+        "required": ["text"]
+      }
+    },
+    {
+      "name": "list",
+      "description": "List the newest notes.",
+      "parameters": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "delete",
+      "description": "Delete one note by id.",
+      "parameters": {
+        "type": "object",
+        "properties": { "id": { "type": "string", "description": "Note id from list." } },
+        "required": ["id"]
+      }
+    }
+  ]
+}
