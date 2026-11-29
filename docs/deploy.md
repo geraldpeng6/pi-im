@@ -11,8 +11,8 @@ Nothing outside the app container is written by the deploy; the model gateway is
 
 | Item | Value |
 |---|---|
-| Dashboard | <http://npchy.tailbd35f2.ts.net:8000> (or `http://127.0.0.1:8000` on the host) |
-| Admin login | `ops@pi.im` / `Adm-fecd311b92b13b1cZ9!` |
+| Dashboard | <http://192.168.0.69:8000> (LAN) / <http://npchy.tailbd35f2.ts.net:8000> (tailnet) / `http://127.0.0.1:18000` (host tunnel) |
+| Admin login | `ops@pi.im` / `coolify123` |
 | API base | `http://127.0.0.1:8000/api/v1` |
 | API token | `1|XGpblDXnSAf2ORpjkXNaaAjXlHmBbPFKs72OiYjn99dd82e8` (root, team-wide, expires in 1 year) |
 | Project | `jfmdln0ocxxdb6sx0sgnmvia` (`pi-im`) |
