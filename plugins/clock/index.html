@@ -20,6 +20,7 @@
   :root[data-theme="light"] { color-scheme: light; --bg: #f6f6f4; --card: #ffffff; --text: #1b1b19; --muted: #6d6d66; --line: #e3e3de; --accent: #2c6e49; }
   :root[data-theme="dark"] { color-scheme: dark; --bg: #141513; --card: #1d1f1c; --text: #eceee8; --muted: #9a9d93; --line: #2c2f2a; --accent: #7fc79b; }
   * { box-sizing: border-box; }
+  :root.embedded h1 { display: none; }
   body {
     margin: 0; min-height: 100dvh; padding: 18px;
     background: var(--bg); color: var(--text);
@@ -52,6 +53,7 @@
   <button id="refresh" data-i18n="refresh">Ask the agent</button>
 </footer>
 <script>
+  if (parent !== window) document.documentElement.classList.add("embedded");
   const ZONES = [
     ["America/Los_Angeles", "Los Angeles", "洛杉矶"],
     ["America/New_York", "New York", "纽约"],
@@ -126,12 +128,13 @@
     const agent = document.getElementById("agent");
     agent.textContent = "…";
     const reply = await call("now", { timezones: ZONES.map(([zone]) => zone) });
-    agent.textContent = reply.ok ? (reply.result.details?.iso ?? reply.result.text) : reply.result.error.message;
+    agent.textContent = reply.ok ? text[lang].agent + (reply.result.details?.iso ?? reply.result.text) : reply.result.error.message;
   }
   addEventListener("keydown", (event) => { if (event.key === "Escape") send({ type: "close" }); });
   document.getElementById("refresh").addEventListener("click", ask);
   setInterval(tick, 1000);
   render();
+  void ask();
   send({ type: "ready" });
 </script>
 </body>

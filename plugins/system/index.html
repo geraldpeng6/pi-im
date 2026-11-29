@@ -21,6 +21,7 @@
   :root[data-theme="light"] { color-scheme: light; --bg: #f3f4f2; --card: #ffffff; --text: #191a18; --muted: #6b6d67; --line: #e0e2dd; --accent: #7a5c1e; --bar: #d9d2bd; }
   :root[data-theme="dark"] { color-scheme: dark; --bg: #121412; --card: #1c1e1b; --text: #eceee8; --muted: #989b92; --line: #2b2e29; --accent: #d8b878; --bar: #3a3527; }
   * { box-sizing: border-box; }
+  :root.embedded h1 { display: none; }
   body {
     margin: 0; min-height: 100dvh; padding: 22px;
     background: var(--bg); color: var(--text);
@@ -80,6 +81,7 @@
 </div>
 <footer data-i18n="footer">Read live from the host by the plugin tool.</footer>
 <script>
+  if (parent !== window) document.documentElement.classList.add("embedded");
   const text = {
     en: { title: "System", refresh: "Refresh", uptime: "Uptime", memory: "Memory", disk: "Root disk", platform: "Platform", footer: "Read live from the host by the plugin tool.", used: "used", free: "free", load: "load 1m", of: "of" },
     zh: { title: "系统", refresh: "刷新", uptime: "运行时长", memory: "内存", disk: "根分区", platform: "平台", footer: "由插件工具从主机实时读取。", used: "已用", free: "可用", load: "1 分钟负载", of: "/" },
@@ -139,7 +141,7 @@
     error.textContent = "";
     const data = reply.result.details;
     document.getElementById("host").textContent = data.host;
-    cell("uptime", data.uptime, "");
+    document.getElementById("uptime").textContent = duration(data.uptime);
     document.getElementById("load").textContent = `${text[lang].load}: ${data.load.toFixed(2)} ${text[lang].of} ${data.cpus} cpus`;
     cell("memory", data.memory.used, "");
     document.getElementById("memoryBar").style.width = `${data.memory.percent}%`;

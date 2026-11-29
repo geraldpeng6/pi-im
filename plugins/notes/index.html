@@ -21,6 +21,7 @@
   :root[data-theme="light"] { color-scheme: light; --bg: #f6f6f4; --card: #ffffff; --text: #1b1b19; --muted: #6d6d66; --line: #e3e3de; --accent: #2c5f8a; --danger: #a33a2b; }
   :root[data-theme="dark"] { color-scheme: dark; --bg: #141513; --card: #1d1f1c; --text: #eceee8; --muted: #9a9d93; --line: #2c2f2a; --accent: #8db9dd; --danger: #e08375; }
   * { box-sizing: border-box; }
+  :root.embedded h1 { display: none; }
   body {
     margin: 0; min-height: 100dvh; display: flex; flex-direction: column; gap: 12px; padding: 18px;
     background: var(--bg); color: var(--text);
@@ -58,6 +59,7 @@
 <ul id="notes"></ul>
 <footer data-i18n="footer">Stored in data/plugins/notes/notes.json.</footer>
 <script>
+  if (parent !== window) document.documentElement.classList.add("embedded");
   const text = {
     en: { title: "Notes", placeholder: "Write a note…", add: "Add", empty: "No notes yet.", footer: "Stored in data/plugins/notes/notes.json.", del: "Delete", fail: "Could not load notes." },
     zh: { title: "笔记", placeholder: "写一条笔记…", add: "添加", empty: "还没有笔记。", footer: "保存在 data/plugins/notes/notes.json。", del: "删除", fail: "笔记加载失败。" },
