@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Notes</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f6f4;
+    --card: #ffffff;
+    --text: #1b1b19;
+    --muted: #6d6d66;
+    --line: #e3e3de;
+    --accent: #2c5f8a;
+    --danger: #a33a2b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141513; --card: #1d1f1c; --text: #eceee8; --muted: #9a9d93; --line: #2c2f2a; --accent: #8db9dd; --danger: #e08375; }
+  }
+  :root[data-theme="light"] { color-scheme: light; --bg: #f6f6f4; --card: #ffffff; --text: #1b1b19; --muted: #6d6d66; --line: #e3e3de; --accent: #2c5f8a; --danger: #a33a2b; }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #141513; --card: #1d1f1c; --text: #eceee8; --muted: #9a9d93; --line: #2c2f2a; --accent: #8db9dd; --danger: #e08375; }
+  * { box-sizing: border-box; }
+  :root.embedded h1 { display: none; }
+  body {
+    margin: 0; min-height: 100dvh; display: flex; flex-direction: column; gap: 12px; padding: 18px;
+    background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans", sans-serif;
+  }
+  h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+  form { display: flex; gap: 8px; }
+  input {
+    flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { font: inherit; font-size: 13px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button[type="submit"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  #error { min-height: 1.2em; font-size: 12.5px; color: var(--danger); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  li { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  li p { margin: 0; flex: 1; overflow-wrap: anywhere; white-space: pre-wrap; }
+  li time { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  li button { padding: 4px 8px; font-size: 12px; color: var(--muted); }
+  li button:hover { color: var(--danger); border-color: var(--danger); }
+  #empty { color: var(--muted); font-size: 13.5px; margin: 6px 2px; }
+  footer { margin-top: auto; font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<h1 data-i18n="title">Notes</h1>
+<form id="add">
+  <input id="text" maxlength="500" autocomplete="off" data-i18n-placeholder="placeholder" placeholder="Write a note…" />
+  <button type="submit" data-i18n="add">Add</button>
+</form>
+<div id="error" role="status"></div>
+<p id="empty" data-i18n="empty">No notes yet.</p>
+<ul id="notes"></ul>
+<footer data-i18n="footer">Stored in data/plugins/notes/notes.json.</footer>
+<script>
+  if (parent !== window) document.documentElement.classList.add("embedded");
+  const text = {
+    en: { title: "Notes", placeholder: "Write a note…", add: "Add", empty: "No notes yet.", footer: "Stored in data/plugins/notes/notes.json.", del: "Delete", fail: "Could not load notes." },
+    zh: { title: "笔记", placeholder: "写一条笔记…", add: "添加", empty: "还没有笔记。", footer: "保存在 data/plugins/notes/notes.json。", del: "删除", fail: "笔记加载失败。" },
+  };
+  let lang = "en";
+  const pending = new Map();
+  let seq = 0;
+  const send = (message) => parent.postMessage({ source: "pi-im-plugin", ...message }, "*");
+  function call(tool, args = {}) {
+    const callId = `${Date.now()}-${++seq}`;
+    const { promise, resolve } = Promise.withResolvers();
+    pending.set(callId, resolve);
+    send({ type: "call", callId, tool, args });
+    return promise;
+  }
+  addEventListener("message", (event) => {
+    if (event.source !== parent || event.data?.source !== "pi-im") return;
+    const data = event.data;
+    if (data.type === "context") {
+      lang = data.lang === "zh" ? "zh" : "en";
+      document.documentElement.lang = lang;
+      if (data.theme) document.documentElement.dataset.theme = data.theme;
+      for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = text[lang][node.dataset.i18n] ?? node.textContent;
+      const input = document.getElementById("text");
+      input.placeholder = text[lang].placeholder;
+    }
+    if (data.type === "result") {
+      const resolve = pending.get(data.callId);
+      pending.delete(data.callId);
+      resolve?.(data);
+    }
+  });
+  const error = document.getElementById("error");
+  function noteItem(note) {
+    const item = document.createElement("li");
+    const body = document.createElement("div");
+    body.style.flex = "1";
+    const p = document.createElement("p");
+    p.textContent = note.text;
+    const time = document.createElement("time");
+    time.textContent = new Date(note.at).toLocaleString(lang === "zh" ? "zh-CN" : "en-GB");
+    body.append(p, time);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = text[lang].del;
+    remove.addEventListener("click", () => void drop(note.id));
+    item.append(body, remove);
+    return item;
+  }
+  async function refresh() {
+    const reply = await call("list");
+    if (!reply.ok) { error.textContent = reply.result.error.message; return; }
+    error.textContent = "";
+    const notes = reply.result.details?.notes ?? [];
+    document.getElementById("empty").hidden = notes.length > 0;
+    document.getElementById("notes").replaceChildren(...notes.map(noteItem));
+  }
+  async function drop(id) {
+    const reply = await call("delete", { id });
+    if (!reply.ok) { error.textContent = reply.result.error.message; return; }
+    await refresh();
+  }
+  addEventListener("keydown", (event) => { if (event.key === "Escape") send({ type: "close" }); });
+  document.getElementById("add").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const input = document.getElementById("text");
+    const value = input.value.trim();
+    if (!value) return;
+    input.value = "";
+    const reply = await call("add", { text: value });
+    if (!reply.ok) error.textContent = reply.result.error.message;
+    else error.textContent = "";
+    await refresh();
+  });
+  send({ type: "ready" });
+  void refresh();
+</script>
+</body>
+</html>

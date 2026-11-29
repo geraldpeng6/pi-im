@@ -4,12 +4,13 @@ import { Button } from "@/components/base/buttons/button";
 import { IconButton } from "@/components/base/buttons/icon-button";
 import { pick, tr, type Lang } from "@app/lib/text";
 import { cx } from "@/utils/cx";
-import type { BotState, PluginInfo, TaskMark } from "@app/lib/bot-types";
+import type { BotState, TaskMark } from "@app/lib/bot-types";
+import type { PluginSummary } from "@app/lib/plugin";
 
 interface BotRailProps {
   bot: BotState;
   tasks: TaskMark[];
-  plugins: PluginInfo[];
+  plugins: PluginSummary[];
   lang: Lang;
   connection: "live" | "retrying" | "dead";
   onNewTask: () => void;

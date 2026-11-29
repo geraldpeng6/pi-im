@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>World clock</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f6f4;
+    --card: #ffffff;
+    --text: #1b1b19;
+    --muted: #6d6d66;
+    --line: #e3e3de;
+    --accent: #2c6e49;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141513; --card: #1d1f1c; --text: #eceee8; --muted: #9a9d93; --line: #2c2f2a; --accent: #7fc79b; }
+  }
+  :root[data-theme="light"] { color-scheme: light; --bg: #f6f6f4; --card: #ffffff; --text: #1b1b19; --muted: #6d6d66; --line: #e3e3de; --accent: #2c6e49; }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #141513; --card: #1d1f1c; --text: #eceee8; --muted: #9a9d93; --line: #2c2f2a; --accent: #7fc79b; }
+  * { box-sizing: border-box; }
+  :root.embedded h1 { display: none; }
+  body {
+    margin: 0; min-height: 100dvh; padding: 18px;
+    background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans", sans-serif;
+  }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+  #agent { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 13px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .place { min-width: 0; }
+  .place b { display: block; font-size: 14px; font-weight: 600; }
+  .place span { font-size: 11.5px; color: var(--muted); }
+  .time { text-align: right; font-variant-numeric: tabular-nums; }
+  .time strong { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .time em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+  footer { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); }
+  button { font: inherit; font-size: 12.5px; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">World clock</h1>
+  <span id="agent">—</span>
+</header>
+<ul id="clocks"></ul>
+<footer>
+  <span data-i18n="note">Ticks locally in your zone set.</span>
+  <button id="refresh" data-i18n="refresh">Ask the agent</button>
+</footer>
+<script>
+  if (parent !== window) document.documentElement.classList.add("embedded");
+  const ZONES = [
+    ["America/Los_Angeles", "Los Angeles", "洛杉矶"],
+    ["America/New_York", "New York", "纽约"],
+    ["Europe/London", "London", "伦敦"],
+    ["Europe/Berlin", "Berlin", "柏林"],
+    ["Asia/Shanghai", "Shanghai", "上海"],
+    ["Asia/Tokyo", "Tokyo", "东京"],
+  ];
+  const text = {
+    en: { title: "World clock", note: "Ticks locally in your zone set.", refresh: "Ask the agent", agent: "agent: " },
+    zh: { title: "世界时钟", note: "按你的时区列表在本地走秒。", refresh: "问一下 agent", agent: "agent：" },
+  };
+  let lang = "en";
+  const pending = new Map();
+  let seq = 0;
+  const send = (message) => parent.postMessage({ source: "pi-im-plugin", ...message }, "*");
+  function call(tool, args = {}) {
+    const callId = `${Date.now()}-${++seq}`;
+    const { promise, resolve } = Promise.withResolvers();
+    pending.set(callId, resolve);
+    send({ type: "call", callId, tool, args });
+    return promise;
+  }
+  addEventListener("message", (event) => {
+    if (event.source !== parent || event.data?.source !== "pi-im") return;
+    const data = event.data;
+    if (data.type === "context") {
+      lang = data.lang === "zh" ? "zh" : "en";
+      document.documentElement.lang = lang;
+      if (data.theme) document.documentElement.dataset.theme = data.theme;
+      for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = text[lang][node.dataset.i18n] ?? node.textContent;
+    }
+    if (data.type === "result") {
+      const resolve = pending.get(data.callId);
+      pending.delete(data.callId);
+      resolve?.(data);
+    }
+  });
+  function render() {
+    const list = document.getElementById("clocks");
+    list.replaceChildren(...ZONES.map(([zone, en, zh]) => {
+      const item = document.createElement("li");
+      const place = document.createElement("div");
+      place.className = "place";
+      const city = document.createElement("b");
+      city.textContent = lang === "zh" ? zh : en;
+      const offset = document.createElement("span");
+      offset.textContent = zone;
+      place.append(city, offset);
+      const time = document.createElement("div");
+      time.className = "time";
+      const clock = document.createElement("strong");
+      clock.dataset.zone = zone;
+      const day = document.createElement("em");
+      day.dataset.day = zone;
+      time.append(clock, day);
+      item.append(place, time);
+      return item;
+    }));
+    tick();
+  }
+  function tick() {
+    const now = new Date();
+    for (const node of document.querySelectorAll("strong[data-zone]")) {
+      const zone = node.dataset.zone;
+      node.textContent = new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : "en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now);
+      const day = document.querySelector(`em[data-day="${zone}"]`);
+      day.textContent = new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : "en-GB", { timeZone: zone, weekday: "short", month: "short", day: "numeric" }).format(now);
+    }
+  }
+  async function ask() {
+    const agent = document.getElementById("agent");
+    agent.textContent = "…";
+    const reply = await call("now", { timezones: ZONES.map(([zone]) => zone) });
+    agent.textContent = reply.ok ? text[lang].agent + (reply.result.details?.iso ?? reply.result.text) : reply.result.error.message;
+  }
+  addEventListener("keydown", (event) => { if (event.key === "Escape") send({ type: "close" }); });
+  document.getElementById("refresh").addEventListener("click", ask);
+  setInterval(tick, 1000);
+  render();
+  void ask();
+  send({ type: "ready" });
+</script>
+</body>
+</html>

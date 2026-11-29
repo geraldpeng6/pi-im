@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>System</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f3f4f2;
+    --card: #ffffff;
+    --text: #191a18;
+    --muted: #6b6d67;
+    --line: #e0e2dd;
+    --accent: #7a5c1e;
+    --bar: #d9d2bd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121412; --card: #1c1e1b; --text: #eceee8; --muted: #989b92; --line: #2b2e29; --accent: #d8b878; --bar: #3a3527; }
+  }
+  :root[data-theme="light"] { color-scheme: light; --bg: #f3f4f2; --card: #ffffff; --text: #191a18; --muted: #6b6d67; --line: #e0e2dd; --accent: #7a5c1e; --bar: #d9d2bd; }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #121412; --card: #1c1e1b; --text: #eceee8; --muted: #989b92; --line: #2b2e29; --accent: #d8b878; --bar: #3a3527; }
+  * { box-sizing: border-box; }
+  :root.embedded h1 { display: none; }
+  body {
+    margin: 0; min-height: 100dvh; padding: 22px;
+    background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans", sans-serif;
+  }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -0.015em; }
+  header p { margin: 3px 0 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  button { font: inherit; font-size: 12.5px; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  #error { font-size: 12.5px; color: var(--accent); min-height: 1.2em; margin-bottom: 8px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  section { padding: 14px 15px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  h2 { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .value { font-size: 26px; font-weight: 620; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .value small { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .track { margin-top: 9px; height: 5px; border-radius: 3px; background: var(--bar); overflow: hidden; }
+  .track i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent); transition: width 400ms ease; }
+  .meta { margin-top: 7px; font-size: 12px; color: var(--muted); }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 13px; }
+  ul li { display: flex; justify-content: space-between; gap: 10px; }
+  ul li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+  footer { margin-top: 20px; font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">System</h1>
+    <p id="host">—</p>
+  </div>
+  <button id="refresh" data-i18n="refresh">Refresh</button>
+</header>
+<div id="error" role="status"></div>
+<div class="grid">
+  <section>
+    <h2 data-i18n="uptime">Uptime</h2>
+    <div class="value" id="uptime">—</div>
+    <div class="meta" id="load">—</div>
+  </section>
+  <section>
+    <h2 data-i18n="memory">Memory</h2>
+    <div class="value" id="memory">—</div>
+    <div class="track"><i id="memoryBar"></i></div>
+    <div class="meta" id="memoryMeta">—</div>
+  </section>
+  <section>
+    <h2 data-i18n="disk">Root disk</h2>
+    <div class="value" id="disk">—</div>
+    <div class="track"><i id="diskBar"></i></div>
+    <div class="meta" id="diskMeta">—</div>
+  </section>
+  <section>
+    <h2 data-i18n="platform">Platform</h2>
+    <ul id="platform"></ul>
+  </section>
+</div>
+<footer data-i18n="footer">Read live from the host by the plugin tool.</footer>
+<script>
+  if (parent !== window) document.documentElement.classList.add("embedded");
+  const text = {
+    en: { title: "System", refresh: "Refresh", uptime: "Uptime", memory: "Memory", disk: "Root disk", platform: "Platform", footer: "Read live from the host by the plugin tool.", used: "used", free: "free", load: "load 1m", of: "of" },
+    zh: { title: "系统", refresh: "刷新", uptime: "运行时长", memory: "内存", disk: "根分区", platform: "平台", footer: "由插件工具从主机实时读取。", used: "已用", free: "可用", load: "1 分钟负载", of: "/" },
+  };
+  let lang = "en";
+  let timer;
+  const pending = new Map();
+  let seq = 0;
+  const send = (message) => parent.postMessage({ source: "pi-im-plugin", ...message }, "*");
+  function call(tool, args = {}) {
+    const callId = `${Date.now()}-${++seq}`;
+    const { promise, resolve } = Promise.withResolvers();
+    pending.set(callId, resolve);
+    send({ type: "call", callId, tool, args });
+    return promise;
+  }
+  addEventListener("message", (event) => {
+    if (event.source !== parent || event.data?.source !== "pi-im") return;
+    const data = event.data;
+    if (data.type === "context") {
+      lang = data.lang === "zh" ? "zh" : "en";
+      document.documentElement.lang = lang;
+      if (data.theme) document.documentElement.dataset.theme = data.theme;
+      for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = text[lang][node.dataset.i18n] ?? node.textContent;
+    }
+    if (data.type === "result") {
+      const resolve = pending.get(data.callId);
+      pending.delete(data.callId);
+      resolve?.(data);
+    }
+  });
+  function bytes(value) {
+    const units = [["B", 1], ["KiB", 1024], ["MiB", 1024 ** 2], ["GiB", 1024 ** 3], ["TiB", 1024 ** 4]];
+    const [unit, size] = units.find(([, size]) => value < size * 1024) ?? units.at(-1);
+    return { value: (value / size).toFixed(unit === "B" ? 0 : 1), unit };
+  }
+  function cell(id, amount, suffix) {
+    const node = document.getElementById(id);
+    const parts = bytes(amount);
+    node.replaceChildren(document.createTextNode(parts.value + " "), Object.assign(document.createElement("small"), { textContent: parts.unit + (suffix ? " " + suffix : "") }));
+  }
+  function duration(seconds) {
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    return days ? `${days}d ${hours}h ${minutes}m` : `${hours}h ${minutes}m`;
+  }
+  function platformRow(label, value) {
+    const item = document.createElement("li");
+    item.append(Object.assign(document.createElement("span"), { textContent: label }), Object.assign(document.createElement("span"), { textContent: value }));
+    return item;
+  }
+  async function load() {
+    const error = document.getElementById("error");
+    const reply = await call("status");
+    if (!reply.ok) { error.textContent = reply.result.error.message; return; }
+    error.textContent = "";
+    const data = reply.result.details;
+    document.getElementById("host").textContent = data.host;
+    document.getElementById("uptime").textContent = duration(data.uptime);
+    document.getElementById("load").textContent = `${text[lang].load}: ${data.load.toFixed(2)} ${text[lang].of} ${data.cpus} cpus`;
+    cell("memory", data.memory.used, "");
+    document.getElementById("memoryBar").style.width = `${data.memory.percent}%`;
+    document.getElementById("memoryMeta").textContent = `${data.memory.percent}% ${text[lang].used} · ${bytes(data.memory.free).value} ${bytes(data.memory.free).unit} ${text[lang].free}`;
+    const disk = data.disk;
+    if (disk) {
+      cell("disk", disk.used, "");
+      document.getElementById("diskBar").style.width = `${disk.percent}%`;
+      document.getElementById("diskMeta").textContent = `${disk.percent}% ${text[lang].used} · ${bytes(disk.free).value} ${bytes(disk.free).unit} ${text[lang].free}`;
+    } else {
+      document.getElementById("disk").textContent = "—";
+      document.getElementById("diskMeta").textContent = "—";
+      document.getElementById("diskBar").style.width = "0";
+    }
+    document.getElementById("platform").replaceChildren(platformRow("os", `${data.platform}`), platformRow("cpus", `${data.cpus}`), platformRow("host", data.host));
+  }
+  addEventListener("keydown", (event) => { if (event.key === "Escape") send({ type: "close" }); });
+  document.getElementById("refresh").addEventListener("click", () => void load());
+  addEventListener("message", (event) => {
+    if (event.type === "message" && event.data?.type === "context") {
+      clearInterval(timer);
+      timer = setInterval(() => void load(), 30_000);
+    }
+  });
+  send({ type: "ready" });
+  void load();
+</script>
+</body>
+</html>

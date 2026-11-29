@@ -7,7 +7,8 @@ import { Login } from "@app/screens/Login";
 import { SettingsDrawer } from "@app/screens/SettingsDrawer";
 import { BotRail } from "@app/components/BotRail";
 import { PluginHost } from "@app/components/PluginHost";
-import type { BotState, PluginInfo, TaskMark } from "@app/lib/bot-types";
+import type { BotState, TaskMark } from "@app/lib/bot-types";
+import { fetchPlugins, type PluginSummary } from "@app/lib/plugin";
 import type { Settings } from "@app/lib/types";
 
 type Phase = "boot" | "locked" | "ready";
@@ -23,8 +24,8 @@ export function App() {
   const [phase, setPhase] = useState<Phase>("boot");
   const [bot, setBot] = useState<BotState>({ id: "bot", title: "Pi", busy: false });
   const [tasks, setTasks] = useState<TaskMark[]>([]);
-  const [plugins, setPlugins] = useState<PluginInfo[]>([]);
-  const [plugin, setPlugin] = useState<PluginInfo | null>(null);
+  const [plugins, setPlugins] = useState<PluginSummary[]>([]);
+  const [plugin, setPlugin] = useState<PluginSummary | null>(null);
   const [jumpTo, setJumpTo] = useState<number | null>(null);
   const [rail, setRail] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -64,7 +65,7 @@ export function App() {
   const loadSidebar = useCallback(async () => {
     const [taskData, pluginData] = await Promise.all([
       api<{ tasks: TaskMark[] }>("/v1/bot/markers").catch(() => ({ tasks: [] })),
-      api<{ plugins: PluginInfo[] }>("/v1/plugins").catch(() => ({ plugins: [] })),
+      fetchPlugins().catch(() => ({ plugins: [] })),
     ]);
     setTasks(taskData.tasks ?? []);
     setPlugins(pluginData.plugins ?? []);
@@ -123,7 +124,7 @@ export function App() {
   const openPlugin = (id: string) => {
     const found = plugins.find((p) => p.id === id);
     if (found) { setPlugin(found); setRail(false); return; }
-    void api<{ plugins: PluginInfo[] }>("/v1/plugins").then((data) => {
+    void fetchPlugins().then((data) => {
       setPlugins(data.plugins);
       const next = data.plugins.find((p) => p.id === id);
       if (next) setPlugin(next);
@@ -181,7 +182,16 @@ export function App() {
         ) : null}
         {toast ? <div className="fixed left-1/2 top-5 z-50 -translate-x-1/2 rounded-full bg-neutral-950 px-4 py-2 text-caption-1-medium text-white shadow-xl">{toast}</div> : null}
 
-        {plugin ? <PluginHost plugin={plugin} lang={lang} onClose={() => setPlugin(null)} onSay={(text) => setToast(text)} /> : null}
+        {plugin ? (
+          <PluginHost
+            plugin={plugin}
+            lang={lang}
+            theme={document.documentElement.classList.contains("dark") ? "dark" : "light"}
+            labels={{ loading: "Loading…", error: "Plugin failed to load", retry: "Retry", close: "Close" }}
+            onClose={() => setPlugin(null)}
+            onSay={(text) => setToast(text)}
+          />
+        ) : null}
 
         <SettingsDrawer
           open={settingsOpen}
