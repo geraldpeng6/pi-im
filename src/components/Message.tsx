@@ -4,6 +4,7 @@ import { Avatar } from "@/components/base/avatar/avatar";
 import { Markdown } from "@app/components/Markdown";
 import { ToolCard } from "@app/components/ToolCard";
 import { cx } from "@/utils/cx";
+import { useT } from "@app/lib/i18n";
 import { clock, hueStyle, initials } from "@app/lib/store";
 import type { ChatItem, ChatTool } from "@app/lib/types";
 
@@ -17,12 +18,13 @@ export interface MessageProps {
 }
 
 export function Message({ item, showAvatar, showMeta, title, hue, onRetry }: MessageProps) {
+  const t = useT();
   const [showThinking, setShowThinking] = useState(false);
   if (item.role === "system") {
     return (
       <div className="my-3 flex justify-center">
         <span className="rounded-full border border-border-button-default bg-background-secondary-default/80 px-3 py-1 text-caption-2-regular text-text-tertiary">
-          {item.system === "compacted" ? "Context compacted" : item.system === "reset" ? "New context" : item.system}
+          {item.system === "compacted" ? t("message.compacted") : item.system === "reset" ? t("message.reset") : item.system}
         </span>
       </div>
     );
@@ -38,7 +40,7 @@ export function Message({ item, showAvatar, showMeta, title, hue, onRetry }: Mes
         {item.thinking ? (
           <button type="button" onClick={() => setShowThinking((v) => !v)} className="mb-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-caption-2-regular text-text-tertiary hover:text-text-secondary">
             <RiArrowDownSLine className={cx("size-3 transition-transform", showThinking && "rotate-180")} />
-            thinking
+            {t("fold.thinking")}
           </button>
         ) : null}
         {item.thinking && showThinking ? (
@@ -68,14 +70,14 @@ export function Message({ item, showAvatar, showMeta, title, hue, onRetry }: Mes
             {mine ? (
               item.failed ? (
                 <button type="button" onClick={() => onRetry?.(item)} className="inline-flex items-center gap-0.5 text-red-500">
-                  <RiErrorWarningLine className="size-3" /> retry
+                  <RiErrorWarningLine className="size-3" /> {t("message.retry")}
                 </button>
               ) : item.queued ? (
-                <RiTimeLine className="size-3" aria-label="queued" />
+                <RiTimeLine className="size-3" aria-label={t("message.queued")} />
               ) : item.optimistic ? (
-                <RiTimeLine className="size-3" aria-label="sending" />
+                <RiTimeLine className="size-3" aria-label={t("message.sending")} />
               ) : (
-                <RiCheckLine className="size-3" aria-label="sent" />
+                <RiCheckLine className="size-3" aria-label={t("message.sent")} />
               )
             ) : null}
           </div>
@@ -86,9 +88,10 @@ export function Message({ item, showAvatar, showMeta, title, hue, onRetry }: Mes
 }
 
 export function RetryPill({ onClick }: { onClick: () => void }) {
+  const t = useT();
   return (
     <button type="button" onClick={onClick} className="mx-auto my-2 inline-flex items-center gap-1 rounded-full border border-border-button-default bg-background-primary-default px-3 py-1 text-caption-1-medium text-text-secondary shadow-sm hover:bg-background-secondary-default">
-      <RiRefreshLine className="size-3.5" /> Try again
+      <RiRefreshLine className="size-3.5" /> {t("message.tryAgain")}
     </button>
   );
 }

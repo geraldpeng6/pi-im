@@ -5,6 +5,7 @@ import { IconButton } from "@/components/base/buttons/icon-button";
 import { Counter } from "@/components/base/badges/counter";
 import { SearchField } from "@/components/base/search-field/search-field";
 import { clock, hueStyle, initials } from "@app/lib/store";
+import { useT } from "@app/lib/i18n";
 import { cx } from "@/utils/cx";
 import type { Thread } from "@app/lib/types";
 
@@ -21,6 +22,7 @@ interface ThreadListProps {
 }
 
 export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSettings, query, onQuery, authMode }: ThreadListProps) {
+  const t = useT();
   const term = query.trim().toLowerCase();
   const shown = term ? threads.filter((t) => `${t.title} ${t.preview}`.toLowerCase().includes(term)) : threads;
   const unread = threads.reduce((sum, t) => sum + t.unread, 0);
@@ -39,27 +41,27 @@ export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSet
               </h1>
               <p className="flex items-center gap-1 text-caption-2-regular text-text-tertiary">
                 <span className={cx("size-1.5 rounded-full", connection === "live" ? "bg-emerald-500" : connection === "retrying" ? "bg-amber-500 animate-pulse" : "bg-red-500")} />
-                {connection === "live" ? "durable agent · this Mac" : connection === "retrying" ? "reconnecting…" : "offline"}
+                {connection === "live" ? t("threadList.live") : connection === "retrying" ? t("threadList.retrying") : t("threadList.offline")}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <IconButton aria-label="New chat" icon={RiAddLine} onClick={onNew} />
-            <IconButton aria-label="Settings" icon={RiSettings3Line} onClick={onSettings} className="" />
+            <IconButton aria-label={t("threadList.newChat")} icon={RiAddLine} onClick={onNew} />
+            <IconButton aria-label={t("threadList.settings")} icon={RiSettings3Line} onClick={onSettings} className="" />
           </div>
         </div>
-        <SearchField aria-label="Search chats" placeholder="Search chats" value={query} onChange={onQuery} />
+        <SearchField aria-label={t("threadList.search")} placeholder={t("threadList.search")} value={query} onChange={onQuery} />
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         {!threads.length ? (
           <div className="mx-2 mt-6 rounded-3xl border border-dashed border-border-button-default p-6 text-center">
-            <p className="text-body-2-semibold text-text-primary">No chats yet</p>
-            <p className="mt-1 text-caption-1-regular text-text-tertiary">Start one. Pi runs on this Mac, not in the tab.</p>
-            <Button className="mt-3" size="small" onClick={onNew} leadingIcon={RiAddLine}>New chat</Button>
+            <p className="text-body-2-semibold text-text-primary">{t("threadList.noChats")}</p>
+            <p className="mt-1 text-caption-1-regular text-text-tertiary">{t("threadList.noChatsHint")}</p>
+            <Button className="mt-3" size="small" onClick={onNew} leadingIcon={RiAddLine}>{t("threadList.newChat")}</Button>
           </div>
         ) : null}
-        {term && !shown.length && threads.length ? <p className="px-3 py-6 text-center text-caption-1-regular text-text-tertiary">Nothing matches “{query}”.</p> : null}
+        {term && !shown.length && threads.length ? <p className="px-3 py-6 text-center text-caption-1-regular text-text-tertiary">{t("threadList.noMatches", { query })}</p> : null}
 
         {shown.map((thread) => (
           <button
@@ -84,7 +86,7 @@ export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSet
               <div className="flex items-center gap-1.5">
                 {thread.failure && !thread.busy ? <RiErrorWarningLine className="size-3 shrink-0 text-amber-500" /> : null}
                 <span className={cx("min-w-0 flex-1 truncate text-caption-1-regular", thread.unread ? "font-medium text-text-secondary" : "text-text-tertiary")}>
-                  {thread.preview || "No messages yet"}
+                  {thread.preview || t("threadList.noMessages")}
                 </span>
                 {thread.unread ? <Counter color="primary" className="shrink-0">{thread.unread > 99 ? "99+" : thread.unread}</Counter> : null}
               </div>
@@ -94,8 +96,8 @@ export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSet
       </div>
 
       <footer className="flex items-center justify-between border-t border-border-button-default/60 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-caption-2-regular text-text-tertiary">
-        <span className="inline-flex items-center gap-1"><RiShieldCheckLine className="size-3.5" /> local · {authMode === "none" ? "tailnet only" : "bearer token"}</span>
-        <button type="button" onClick={onSettings} className="hidden items-center gap-1 hover:text-text-secondary sm:inline-flex"><RiSettings3Line className="size-3.5" /> settings</button>
+        <span className="inline-flex items-center gap-1"><RiShieldCheckLine className="size-3.5" /> {t("threadList.local")} · {authMode === "none" ? t("threadList.tailnetOnly") : t("threadList.bearerToken")}</span>
+        <button type="button" onClick={onSettings} className="hidden items-center gap-1 hover:text-text-secondary sm:inline-flex"><RiSettings3Line className="size-3.5" /> {t("threadList.footerSettings")}</button>
       </footer>
     </section>
   );

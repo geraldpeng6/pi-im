@@ -7,7 +7,10 @@
     "dev": "concurrently -k -n api,web \"tsx watch server/index.ts\" \"vite\"",
     "build": "tsc -b && vite build && tsx scripts/build-server.ts",
     "start": "node dist-server/index.js",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "pretest": "node scripts/check-i18n.mjs",
+    "test": "npm run check:i18n"
   },
   "dependencies": {
     "@earendil-works/chord": "^1.7.0",

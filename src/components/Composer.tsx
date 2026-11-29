@@ -2,6 +2,7 @@ import { RiArrowUpLine, RiAttachment2, RiMicLine, RiSendPlane2Fill, RiStopCircle
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ComposerLoader } from "@/components/application/composer-loader/composer-loader";
 import { IconButton } from "@/components/base/buttons/icon-button";
+import { useLanguage, useT } from "@app/lib/i18n";
 import { useState as useReactState } from "react";
 import { cx } from "@/utils/cx";
 
@@ -33,6 +34,8 @@ export interface ComposerProps {
 }
 
 export function Composer({ threadId, busy, draft, onDraft, onSend, onStop, enterSends, disabled }: ComposerProps) {
+  const t = useT();
+  const { language } = useLanguage();
   const ref = useRef<HTMLTextAreaElement>(null);
   const [mode, setMode] = useState<Mode>("steer");
   const [listening, setListening] = useState(false);
@@ -94,7 +97,7 @@ export function Composer({ threadId, busy, draft, onDraft, onSend, onStop, enter
       return;
     }
     const rec = new Ctor();
-    rec.lang = navigator.language || "en-US";
+    rec.lang = language === "zh" ? "zh-CN" : navigator.language || "en-US";
     rec.interimResults = true;
     rec.continuous = false;
     rec.onresult = (event) => {
@@ -114,9 +117,9 @@ export function Composer({ threadId, busy, draft, onDraft, onSend, onStop, enter
             type="button"
             onClick={() => setMode(mode === "steer" ? "followUp" : "steer")}
             className="mb-1.5 shrink-0 rounded-full border border-border-button-default px-2 py-0.5 text-caption-2-semibold text-text-tertiary hover:text-text-secondary"
-            title={mode === "steer" ? "Steer: joins the current run" : "Follow-up: queued for after the answer"}
+            title={mode === "steer" ? t("composer.steerHint") : t("composer.followUpHint")}
           >
-            {mode === "steer" ? "steer" : "follow-up"}
+            {mode === "steer" ? t("composer.steer") : t("composer.followUp")}
           </button>
           <textarea
             ref={ref}
@@ -125,13 +128,13 @@ export function Composer({ threadId, busy, draft, onDraft, onSend, onStop, enter
             disabled={disabled}
             onChange={(event) => onDraft(event.target.value)}
             onKeyDown={onKey}
-            placeholder="Message Pi"
-            aria-label="Message Pi"
+            placeholder={t("composer.placeholder")}
+            aria-label={t("composer.placeholder")}
             className="max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[16px] sm:text-body-regular text-text-primary outline-none placeholder:text-text-placeholder"
           />
           <IconButton
             size="small"
-            aria-label="Attach file"
+            aria-label={t("composer.attach")}
             icon={RiAttachment2}
             onClick={() => fileRef.current?.click()}
             disabled={attaching}
@@ -141,19 +144,19 @@ export function Composer({ threadId, busy, draft, onDraft, onSend, onStop, enter
           {typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window) ? (
             <IconButton
               size="small"
-              aria-label={listening ? "Stop dictation" : "Dictate"}
+              aria-label={listening ? t("composer.stopDictation") : t("composer.dictate")}
               onClick={dictate}
               className={cx("mb-0.5 border-0 bg-transparent shadow-none", listening && "text-accent-500")}
               icon={RiMicLine}
             />
           ) : null}
           {busy ? (
-            <button type="button" onClick={onStop} aria-label="Stop" className="mb-0.5 grid size-9 place-items-center rounded-full bg-accent-500 text-white transition-transform active:scale-95">
+            <button type="button" onClick={onStop} aria-label={t("composer.stop")} className="mb-0.5 grid size-9 place-items-center rounded-full bg-accent-500 text-white transition-transform active:scale-95">
               <RiStopCircleLine className="size-4" />
             </button>
           ) : (
             <IconButton
-              aria-label="Send"
+              aria-label={t("composer.send")}
               onClick={send}
               disabled={!draft.trim() || disabled}
               className="mb-0.5 border-0 bg-accent-500 text-white shadow-none hover:bg-accent-600 disabled:bg-background-secondary-default disabled:text-text-tertiary"
@@ -163,7 +166,7 @@ export function Composer({ threadId, busy, draft, onDraft, onSend, onStop, enter
         </div>
       </ComposerLoader>
       <div className="mx-auto mt-1 flex max-w-3xl items-center justify-center gap-2 text-caption-2-regular text-text-tertiary">
-        <span>durable · survives restarts</span>
+        <span>{t("composer.durable")}</span>
       </div>
     </div>
   );

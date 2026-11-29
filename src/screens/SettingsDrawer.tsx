@@ -3,8 +3,10 @@ import { useState } from "react";
 import { ThemeToggle } from "@/components/application/theme/theme-toggle";
 import { Button } from "@/components/base/buttons/button";
 import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from "@/components/base/drawer/drawer";
+import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 import { Switch } from "@/components/base/switch/switch";
 import { getToken } from "@app/lib/api";
+import { useLanguage, useT } from "@app/lib/i18n";
 import type { Settings } from "@app/lib/types";
 
 interface SettingsProps {
@@ -21,6 +23,8 @@ interface SettingsProps {
 }
 
 export function SettingsDrawer({ open, onClose, settings, onChange, onLogout, canInstall, installed, onInstall, ios, tokenAuth }: SettingsProps) {
+  const t = useT();
+  const { language, setLanguage } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [permission, setPermission] = useState(typeof Notification !== "undefined" ? Notification.permission : "denied");
 
@@ -46,68 +50,82 @@ export function SettingsDrawer({ open, onClose, settings, onChange, onLogout, ca
 
   return (
     <Drawer isOpen={open} onOpenChange={(v) => !v && onClose()} placement="end" size="sm">
-      <DrawerHeader title="Settings" description="Pi IM runs on this Mac." />
+      <DrawerHeader title={t("settings.title")} description={t("settings.description")} />
       <DrawerBody>
         <div className="space-y-5">
           <section>
-            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">Appearance</p>
+            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">{t("settings.appearance")}</p>
             <div className="flex items-center justify-between rounded-2xl border border-border-button-default p-2.5">
-              <span className="text-body-2-regular text-text-primary">Theme</span>
+              <span className="text-body-2-regular text-text-primary">{t("settings.theme")}</span>
               <ThemeToggle appearance="segmented" size="small" />
             </div>
-          </section>
-
-          <section>
-            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">Notifications</p>
-            <div className="space-y-2">
-              <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-border-button-default p-2.5">
-                <span className="flex items-center gap-2 text-body-2-regular text-text-primary"><RiBellLine className="size-4 text-text-tertiary" /> Reply alerts</span>
-                <Switch isSelected={settings.notify && permission === "granted"} onChange={toggleNotify} aria-label="Reply alerts" />
-              </label>
-              <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-border-button-default p-2.5">
-                <span className="flex items-center gap-2 text-body-2-regular text-text-primary"><RiSoundModuleLine className="size-4 text-text-tertiary" /> Sound</span>
-                <Switch isSelected={settings.sound} onChange={(v) => onChange({ ...settings, sound: v })} aria-label="Sound" />
-              </label>
-              <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-border-button-default p-2.5">
-                <span className="flex items-center gap-2 text-body-2-regular text-text-primary"><RiSparklingLine className="size-4 text-text-tertiary" /> Enter sends</span>
-                <Switch isSelected={settings.enterSends} onChange={(v) => onChange({ ...settings, enterSends: v })} aria-label="Enter sends" />
-              </label>
-              <p className="px-1 text-caption-2-regular leading-relaxed text-text-tertiary">Alerts fire while the app is open. iOS delivers them when Pi IM is installed and running.</p>
+            <div className="mt-2 flex items-center justify-between rounded-2xl border border-border-button-default p-2.5">
+              <span className="text-body-2-regular text-text-primary">{t("language.label")}</span>
+              <SegmentedControl
+                aria-label={t("language.label")}
+                selectedKeys={new Set([language])}
+                onSelectionChange={(keys) => {
+                  const [next] = [...keys];
+                  if (next === "zh" || next === "en") setLanguage(next);
+                }}
+              >
+                <SegmentedControlItem id="zh">{t("language.zh")}</SegmentedControlItem>
+                <SegmentedControlItem id="en">{t("language.en")}</SegmentedControlItem>
+              </SegmentedControl>
             </div>
           </section>
 
           <section>
-            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">Install</p>
+            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">{t("settings.notifications")}</p>
+            <div className="space-y-2">
+              <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-border-button-default p-2.5">
+                <span className="flex items-center gap-2 text-body-2-regular text-text-primary"><RiBellLine className="size-4 text-text-tertiary" /> {t("settings.replyAlerts")}</span>
+                <Switch isSelected={settings.notify && permission === "granted"} onChange={toggleNotify} aria-label={t("settings.replyAlerts")} />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-border-button-default p-2.5">
+                <span className="flex items-center gap-2 text-body-2-regular text-text-primary"><RiSoundModuleLine className="size-4 text-text-tertiary" /> {t("settings.sound")}</span>
+                <Switch isSelected={settings.sound} onChange={(v) => onChange({ ...settings, sound: v })} aria-label={t("settings.sound")} />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-border-button-default p-2.5">
+                <span className="flex items-center gap-2 text-body-2-regular text-text-primary"><RiSparklingLine className="size-4 text-text-tertiary" /> {t("settings.enterSends")}</span>
+                <Switch isSelected={settings.enterSends} onChange={(v) => onChange({ ...settings, enterSends: v })} aria-label={t("settings.enterSends")} />
+              </label>
+              <p className="px-1 text-caption-2-regular leading-relaxed text-text-tertiary">{t("settings.alertsHelp")}</p>
+            </div>
+          </section>
+
+          <section>
+            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">{t("settings.install")}</p>
             {installed ? (
-              <p className="rounded-2xl border border-border-button-default p-2.5 text-caption-1-regular text-text-tertiary">Already installed — you're in standalone mode.</p>
+              <p className="rounded-2xl border border-border-button-default p-2.5 text-caption-1-regular text-text-tertiary">{t("settings.installed")}</p>
             ) : canInstall ? (
-              <Button variant="secondary" className="w-full justify-start" leadingIcon={RiDownload2Line} onClick={onInstall}>Install Pi IM</Button>
+              <Button variant="secondary" className="w-full justify-start" leadingIcon={RiDownload2Line} onClick={onInstall}>{t("settings.installAction")}</Button>
             ) : ios ? (
-              <p className="rounded-2xl border border-border-button-default p-2.5 text-caption-1-regular leading-relaxed text-text-tertiary">In Safari: <b>Share → Add to Home Screen</b>, then open it from the home screen.</p>
+              <p className="rounded-2xl border border-border-button-default p-2.5 text-caption-1-regular leading-relaxed text-text-tertiary">{t("settings.iosBefore")} <b>{t("settings.iosBold")}</b>{t("settings.iosAfter")}</p>
             ) : (
-              <p className="rounded-2xl border border-border-button-default p-2.5 text-caption-1-regular leading-relaxed text-text-tertiary">Use your browser menu → <b>Install app</b> / <b>Add to Home Screen</b>.</p>
+              <p className="rounded-2xl border border-border-button-default p-2.5 text-caption-1-regular leading-relaxed text-text-tertiary">{t("settings.browserBefore")} <b>{t("settings.browserFirst")}</b> {t("settings.browserMiddle")} <b>{t("settings.browserSecond")}</b>{t("settings.browserAfter")}</p>
             )}
           </section>
 
           <section>
-            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">Access</p>
+            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">{t("settings.access")}</p>
             {tokenAuth ? (
               <div className="space-y-2">
-                <Button variant="secondary" className="w-full justify-start" leadingIcon={RiClipboardLine} onClick={() => void copy()}>{copied ? "Token copied" : "Copy device token"}</Button>
-                <Button variant="ghost" className="w-full justify-start" leadingIcon={RiLogoutBoxRLine} onClick={onLogout}>Lock this device</Button>
+                <Button variant="secondary" className="w-full justify-start" leadingIcon={RiClipboardLine} onClick={() => void copy()}>{copied ? t("settings.tokenCopied") : t("settings.copyToken")}</Button>
+                <Button variant="ghost" className="w-full justify-start" leadingIcon={RiLogoutBoxRLine} onClick={onLogout}>{t("settings.lock")}</Button>
               </div>
             ) : (
-              <p className="rounded-2xl border border-border-button-default p-2.5 text-caption-1-regular leading-relaxed text-text-tertiary">No token: reachable only over your Tailscale tailnet.</p>
+              <p className="rounded-2xl border border-border-button-default p-2.5 text-caption-1-regular leading-relaxed text-text-tertiary">{t("settings.noToken")}</p>
             )}
           </section>
 
           <p className="text-caption-2-regular leading-relaxed text-text-tertiary">
-            Durable Pi keeps the conversation, queued messages and run checkpoints in SQLite. Close the tab mid-answer — the run resumes on this Mac and the transcript catches up when you return.
+            {t("settings.durableHelp")}
           </p>
         </div>
       </DrawerBody>
       <DrawerFooter>
-        <Button variant="secondary" onClick={onClose}>Done</Button>
+        <Button variant="secondary" onClick={onClose}>{t("settings.done")}</Button>
       </DrawerFooter>
     </Drawer>
   );
