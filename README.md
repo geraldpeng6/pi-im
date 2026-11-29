@@ -38,6 +38,8 @@ One conversation, no chat list. **New task** calls a durable reset: the context 
 
 A plugin is a folder in `plugins/`: manifest, sandboxed HTML panel, and optional tools the bot can call (`plugin__<id>__<tool>`). The agent opens panels with `open_plugin`; layout is `sheet` or `page`. See `docs/PLUGIN.md` and `docs/plugin-contract.md`. Plugins load at boot.
 
+**App plugins** are Docker containers from `apps/catalog.json` with a web UI. Install, start, stop, uninstall and logs live in the Apps sheet; the page opens full-screen. The container needs the mounted Docker socket; see `docs/APPS.md`.
+
 ## Internationalization
 
 UI copy lives in `src/locales/{en,zh}.ts` through `src/lib/i18n.tsx`; `npm run check:i18n` enforces key/placeholder parity. Language is switchable in Settings and persisted; `<html lang>` follows.

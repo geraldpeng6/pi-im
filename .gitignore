@@ -6,3 +6,4 @@ data
 .DS_Store
 tsconfig.tsbuildinfo
 docs/deploy.local.md
+docs/.coolify-token
