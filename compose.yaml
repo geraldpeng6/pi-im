@@ -1,0 +1,29 @@
+name: pi-im
+
+services:
+  pi-im:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pi-im:local
+    restart: unless-stopped
+    ports:
+      - "8792:8791"
+    volumes:
+      - pi-im-data:/data
+      - pi-im-work:/workspace
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      IM_AUTH: none
+      MAGPIE_BASE_URL: http://host.docker.internal:3425/v1
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8791/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  pi-im-data:
+  pi-im-work:
