@@ -16,6 +16,7 @@ const bad = [
   ["trav", { id: "trav", version: 1, name: { en: "x", zh: "x" }, description: { en: "x", zh: "x" }, entry: "../index.html", tools: [] }],
   ["missing", { id: "missing", version: 1, name: { en: "x", zh: "x" }, description: { en: "x", zh: "x" }, entry: "nope.html", tools: [] }],
   ["mismatch", { id: "other", version: 1, name: { en: "x", zh: "x" }, description: { en: "x", zh: "x" }, entry: "index.html", tools: [] }],
+  ["schema", { id: "schema", version: 1, name: { en: "x", zh: "x" }, description: { en: "x", zh: "x" }, entry: "index.html", tools: [{ name: "bad", description: "x", parameters: { type: "nonsense" } }] }],
 ] as const;
 for (const [dir, manifest] of bad) {
   mkdirSync(path.join(scratch, dir));
@@ -34,6 +35,7 @@ await expectReject("bad tool name", () =>
   parseManifest({ id: "tools", version: 1, name: { en: "x", zh: "x" }, description: { en: "x", zh: "x" }, entry: "index.html", tools: [{ name: "Bad Name", description: "x", parameters: {} }] }, "tools"),
 );
 await expectReject("missing entry file (load)", () => loadPlugin("missing"));
+await expectReject("invalid parameters schema (load)", () => loadPlugin("schema"));
 
 const { plugins, failures } = await listPlugins();
 const ids = plugins.map((plugin) => plugin.id);
@@ -151,6 +153,12 @@ try {
   assert.equal(reply.ok, true);
   assert.match(reply.text, /UTC/);
   pass("POST /v1/plugins/clock/call/now");
+
+  const invalid = await fetch(`${base}/v1/plugins/notes/call/add`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+  assert.equal(invalid.status, 400);
+  const invalidBody = (await invalid.json()) as { error: { code: string } };
+  assert.equal(invalidBody.error.code, "invalid_args");
+  pass("tool arguments are schema-checked");
 
   const unknownTool = await fetch(`${base}/v1/plugins/clock/call/nope`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
   assert.equal(unknownTool.status, 404);

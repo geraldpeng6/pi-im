@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Router, type NextFunction, type Request, type Response } from "express";
+import { compile } from "@earendil-works/pi-schema";
 import { callPluginTool, loadPlugin, listPlugins, pluginDataDir, PluginError, PLUGINS_DIR, summarize } from "./loader.ts";
 
 const TYPES: Record<string, string> = {
@@ -84,7 +85,7 @@ export function pluginsRouter(): Router {
       const id = String(req.params.id ?? "");
       const tool = String(req.params.tool ?? "");
       const body = asObject(req.body) ?? {};
-      const args = asObject(body.args) ?? {};
+      const input = asObject(body.args) ?? {};
       const lang = body.lang === "zh" ? "zh" : "en";
 
       const plugin = await loadPlugin(id).catch((error: unknown) => {
@@ -92,7 +93,15 @@ export function pluginsRouter(): Router {
         throw error;
       });
       if (!plugin) return fail(res, 404, "not_found", `Unknown plugin "${id}".`);
-      if (!plugin.tools.some((entry) => entry.name === tool)) return fail(res, 404, "unknown_tool", `Plugin "${id}" has no tool "${tool}".`);
+      const spec = plugin.tools.find((entry) => entry.name === tool);
+      if (!spec) return fail(res, 404, "unknown_tool", `Plugin "${id}" has no tool "${tool}".`);
+
+      const checked = compile(spec.parameters).validate(input);
+      if (!checked.ok) {
+        const detail = checked.errors.map((error) => `${error.path || "(root)"}: ${error.message}`).join("; ");
+        return fail(res, 400, "invalid_args", detail || "Invalid arguments.");
+      }
+      const args = asObject(checked.value) ?? {};
 
       const dataDir = await pluginDataDir(id);
       try {

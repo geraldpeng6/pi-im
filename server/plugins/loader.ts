@@ -3,6 +3,7 @@ import { mkdir, readdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { JsonObject } from "@earendil-works/pi-durable";
+import { compile } from "@earendil-works/pi-schema";
 import { DATA_DIR, ROOT } from "../config.ts";
 
 /** Where plugin directories live. `plugins/<id>/plugin.json` next to the app by default. */
@@ -192,6 +193,13 @@ export async function loadPlugin(id: string): Promise<Plugin | undefined> {
     throw new PluginError("manifest", `plugins/${id}/plugin.json is not valid JSON: ${(error as Error).message}`);
   }
   const manifest = parseManifest(raw, id);
+  for (const spec of manifest.tools) {
+    try {
+      compile(spec.parameters);
+    } catch (error) {
+      throw new PluginError("tools", `tool "${spec.name}" has an invalid parameters schema: ${(error as Error).message}`);
+    }
+  }
 
   await inside(dir, path.join(dir, manifest.entry), "entry");
   if (!isFile(path.join(dir, manifest.entry))) throw new PluginError("entry", `entry "${manifest.entry}" is not a file`);
