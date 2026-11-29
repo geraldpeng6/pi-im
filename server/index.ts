@@ -7,6 +7,7 @@ import { LiveDoc, type ConversationId, type EntryId, type SubmissionId } from "@
 import { AUTH_MODE, DATA_DIR, HOST, MODEL_ID, PORT, ROOT, TOKEN, WORK_DIR } from "./config.ts";
 import * as catalog from "./catalog.ts";
 import { BOT, bot, markers, subscribeBot } from "./bot.ts";
+import { pluginsRouter } from "./plugins/router.ts";
 import { normalize } from "./format.ts";
 import {
   conversationFor,
@@ -40,6 +41,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (!keyOk(header)) return res.status(401).json({ error: { code: "unauthorized", message: "Bad or missing device token." } });
   next();
 });
+
+app.use(pluginsRouter());
 
 function threadOf(req: Request): Thread | undefined {
   return catalog.get(String(req.params.id ?? ""));
@@ -103,6 +106,13 @@ app.post("/v1/bot/messages", async (req, res) => {
     ctx,
   );
   res.status(202).json({ submissionId: submission.id, status: "queued", at });
+});
+
+app.delete("/v1/bot/messages/:submissionId", async (req, res) => {
+  const harness = await getHarness();
+  const conv = await bot();
+  const result = await harness.abortSubmission(Number(req.params.submissionId) as SubmissionId, ctx, conv.id);
+  res.json({ result });
 });
 
 app.post("/v1/bot/reset", async (_req, res) => {

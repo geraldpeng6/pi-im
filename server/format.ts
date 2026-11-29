@@ -182,7 +182,7 @@ export function normalize(view: ConversationView, thread: { id: string; title: s
     retryError: liveDoc?.generation?.retry?.error,
     text: gen ? clip(gen.content.filter((b) => b.type === "text").map((b) => b.text).join("\n")) : undefined,
     thinking: gen ? clip(gen.content.filter((b) => b.type === "thinking").map((b) => b.thinking).join("\n")) : undefined,
-    tools: liveDoc?.tools as ChatTool[] | undefined,
+    tools: liveDoc?.tools?.map((tool) => ({ ...tool, plugin: (tool as { details?: { plugin?: { id: string; layout?: string } } }).details?.plugin })),
     inbox: (inboxDoc?.items ?? liveDoc?.inbox ?? []).map((i) => ({ id: i.id, mode: i.mode, content: (i as { content?: string }).content })),
     runFailure: liveDoc?.runFailure,
     compaction: liveDoc?.compaction,

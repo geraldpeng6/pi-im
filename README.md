@@ -1,8 +1,8 @@
 # Pi IM
 
-An installable, offline-capable **messenger PWA for a durable Pi agent**. Each chat is a [Pi Durable](https://earendil.com/posts/pi-durable/) conversation on your Mac: replies stream in, tool calls appear as collapsible cards, and the run survives tab closes, crashes and restarts because every checkpoint is in SQLite before it is shown.
+An installable, offline-capable **bot PWA for a durable Pi agent**. One persistent chat with Pi on your Mac: replies stream in, execution steps fold into one Alma-style line, plugins open as panels, and the run survives tab closes, crashes and restarts because every checkpoint is in SQLite before it is shown. Chinese and English are first-class.
 
-Built with **BoardUI** free components (avatar, counter, icon buttons, drawer, modal, search, switches, spinner, Agent Thinking, Composer Loader, theme toggle, tokens) and a React + Vite + Tailwind v4 client. The server is Express + `@earendil-works/pi-durable`.
+Built with **BoardUI** free components (avatar, icon buttons, drawer, modal, switches, spinner, Agent Thinking, Composer Loader, theme toggle, tokens) and a React + Vite + Tailwind v4 client. The server is Express + `@earendil-works/pi-durable`; plugins are local folders, not a marketplace.
 
 ## Run
 
@@ -12,22 +12,35 @@ npm run build            # client to dist/, server to dist-server/
 npm start                # http://127.0.0.1:8791
 ```
 
-`npm start` prints the device token (also stored, mode 0600, at `data/token`). Paste it into the login screen once; it stays in localStorage. For development: `npm run dev` (Vite on :5173, API on :8791).
+`npm start` prints the device token (also stored, mode 0600, at `data/token`) unless `IM_AUTH=none`. For development: `npm run dev` (Vite on :5173, API on :8791).
 
 ### Environment
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `IM_PORT` | `8791` | Listen port (loopback only). |
+| `IM_PORT` | `8791` | Listen port. |
+| `IM_HOST` | `127.0.0.1` | Bind address; `0.0.0.0` in containers. |
 | `IM_TOKEN` | generated | Fixed device token instead of `data/token`. |
 | `IM_AUTH` | `token` | `none` disables the bearer check (pair with a tailnet-only proxy). |
 | `MAGPIE_BASE_URL` | `http://127.0.0.1:3425/v1` | OpenAI-compatible gateway base URL. |
 | `IM_MODEL` | `group/main` | Gateway model id. |
 | `MAGPIE_API_KEY` | `local` | Gateway key if the gateway checks one. |
-| `IM_DATA_DIR` | `./data` | SQLite, thread index, token. |
+| `IM_DATA_DIR` | `./data` | SQLite, bot pointer, marks, token. |
 | `IM_WORK_DIR` | `~/im-work` | Agent working root and uploaded files. |
 
 Requires Node 22.19+ and a reachable OpenAI-compatible model endpoint. No cloud storage, no telemetry.
+
+## Bot mode
+
+One conversation, no chat list. **New task** calls a durable reset: the context starts fresh while the transcript keeps growing behind “New task” markers, listed in the rail. The agent replies in the language you write.
+
+## Plugins
+
+A plugin is a folder in `plugins/`: manifest, sandboxed HTML panel, and optional tools the bot can call (`plugin__<id>__<tool>`). The agent opens panels with `open_plugin`; layout is `sheet` or `page`. See `docs/PLUGIN.md` and `docs/plugin-contract.md`. Plugins load at boot.
+
+## Internationalization
+
+UI copy lives in `src/locales/{en,zh}.ts` through `src/lib/i18n.tsx`; `npm run check:i18n` enforces key/placeholder parity. Language is switchable in Settings and persisted; `<html lang>` follows.
 
 ## What is durable here
 
@@ -54,6 +67,10 @@ tailscale serve --bg 8791
 
 Everything stays tailnet-only. For a tailnet-only box you can drop the token entirely with `IM_AUTH=none`; otherwise the bearer token still gates `/v1`. Plain `http://<tailnet-ip>:8791/` works too when the server is started with `IM_HOST=0.0.0.0`, but has no Service Worker.
 
+## Deploy
+
+Coolify on `npchy` builds `Dockerfile` from `main` and runs one unprivileged container with `/data` and `/workspace` volumes. Admin URL, app id, deploy key and the redeploy call live in `docs/deploy.md`.
+
 ## API
 
 All `/v1/*` routes need `Authorization: Bearer <token>`.
@@ -61,22 +78,25 @@ All `/v1/*` routes need `Authorization: Bearer <token>`.
 | Route | Purpose |
 |---|---|
 | `GET /v1/session`, `GET /v1/models` | Probe auth, model info. |
-| `GET/POST /v1/threads` | List / create chats. |
-| `PATCH/DELETE /v1/threads/:id` | Rename, pin, delete. |
-| `GET .../messages?before&limit` | Paged transcript. |
-| `POST .../messages` | Send `{content, requestId, whenBusy}`. |
-| `DELETE .../messages/:submissionId` | Withdraw a queued message. |
-| `POST .../abort` | Stop the run. |
-| `POST .../files` | Raw upload (`x-filename`), returns a work-relative path. |
-| `GET .../stream` | SSE: `hello`, `snapshot`, then `view` per commit. |
+| `GET /v1/bot` | Bot status and run failure. |
+| `GET /v1/bot/markers` | Task markers (resets with their first message). |
+| `GET /v1/bot/messages?before&limit` | Paged transcript. |
+| `POST /v1/bot/messages` | Send `{content, requestId, whenBusy}`. |
+| `DELETE /v1/bot/messages/:submissionId` | Withdraw a queued message. |
+| `POST /v1/bot/reset` | Start a new task (durable reset). |
+| `POST /v1/bot/abort` | Stop the run. |
+| `POST /v1/bot/files` | Raw upload (`x-filename`). |
+| `GET /v1/bot/stream` | SSE: `hello`, `snapshot`, then `view` per commit. |
+| `GET /v1/plugins`, `POST /v1/plugins/:id/call/:tool` | Plugin catalog and tool calls. |
 
 The UI renders a normalized view; `pi.live` supplies streaming text, thinking and tool slots, `pi.inbox` the queued messages.
 
 ## Layout
 
 ```
-server/        harness singleton, provider, catalog, normalizer, Express API
-src/           React app (screens, bubbles, composer, outbox, PWA wiring)
+server/        harness, bot conversation, plugins, normalizer, Express API
+src/           React app (bot rail/chat, fold, plugin host, i18n, outbox, PWA)
+plugins/       local plugins (manifest + panel + tools)
 components/    BoardUI source installed by the CLI
 styles/        BoardUI tokens and type scale
 public/        manifest, service worker, icons, offline page

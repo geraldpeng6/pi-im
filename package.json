@@ -10,7 +10,8 @@
     "check": "tsc --noEmit",
     "check:i18n": "node scripts/check-i18n.mjs",
     "pretest": "node scripts/check-i18n.mjs",
-    "test": "npm run check:i18n"
+    "test": "npm run check:i18n && npm run check:plugins",
+    "check:plugins": "tsx scripts/check-plugins.ts"
   },
   "dependencies": {
     "@earendil-works/chord": "^1.7.0",

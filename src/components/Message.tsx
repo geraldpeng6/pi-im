@@ -61,7 +61,7 @@ export function Message({ item, showAvatar, showMeta, title, hue, lang, onRetry 
             steps={steps}
             running={steps.some((s) => s.status === "running")}
             startedAt={item.at}
-            endedAt={steps.some((s) => s.status === "running") ? undefined : item.at + 1000}
+            endedAt={steps.some((s) => s.status === "running") ? undefined : item.endAt ?? item.at}
             defaultOpen={item.tools?.some((t) => t.status !== "done")}
             onRetry={() => onRetry?.(item)}
             labels={{

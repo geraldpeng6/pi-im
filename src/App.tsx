@@ -37,6 +37,7 @@ export function App() {
   const [installed, setInstalled] = useState(false);
   const [installEvent, setInstallEvent] = useState<BeforeInstall | null>(null);
   const [toast, setToast] = useState("");
+  const [inject, setInject] = useState({ text: "", n: 0 });
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
   useEffect(() => {
@@ -171,6 +172,7 @@ export function App() {
               onOpenPlugin={openPlugin}
               onStreamState={setConnection}
               onPatch={(patch) => setBot((prev) => ({ ...prev, ...patch }))}
+              inject={inject}
             />
           ) : null}
         </main>
@@ -187,9 +189,9 @@ export function App() {
             plugin={plugin}
             lang={lang}
             theme={document.documentElement.classList.contains("dark") ? "dark" : "light"}
-            labels={{ loading: "Loading…", error: "Plugin failed to load", retry: "Retry", close: "Close" }}
+            labels={{ loading: lang === "zh" ? "加载中…" : "Loading…", error: lang === "zh" ? "插件加载失败" : "Plugin failed to load", retry: lang === "zh" ? "重试" : "Retry", close: lang === "zh" ? "关闭" : "Close" }}
             onClose={() => setPlugin(null)}
-            onSay={(text) => setToast(text)}
+            onSay={(text) => setInject((prev) => ({ text, n: prev.n + 1 }))}
           />
         ) : null}
 

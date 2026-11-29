@@ -168,17 +168,13 @@ export function ExecutionFold({
           ) : (
             <span className="block truncate text-caption-1-medium text-text-secondary">{settledLabel}</span>
           )}
-          <span className="mt-0.5 flex items-center gap-1.5 text-caption-2-regular text-text-tertiary">
-            <span className="tabular-nums">{labels.workedFor(seconds)}</span>
-            <span aria-hidden>·</span>
-            <span>{labels.steps(summary.total)}</span>
-            {errored ? (
-              <>
-                <span aria-hidden>·</span>
-                <span className="text-text-error-primary">{labels.steps(summary.errors)}</span>
-              </>
-            ) : null}
-          </span>
+          {running ? (
+            <span className="mt-0.5 flex items-center gap-1.5 text-caption-2-regular text-text-tertiary">
+              <span className="tabular-nums">{labels.workedFor(seconds)}</span>
+              <span aria-hidden>·</span>
+              <span>{labels.steps(summary.total)}</span>
+            </span>
+          ) : null}
         </span>
         <RiArrowDownSLine
           className={cx("size-4 shrink-0 text-text-tertiary transition-transform motion-reduce:transition-none", open && "rotate-180")}

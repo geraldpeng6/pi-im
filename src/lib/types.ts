@@ -37,6 +37,7 @@ export interface ChatItem {
   kind: string;
   byTaskId?: number;
   clientId?: string;
+  endAt?: number;
   optimistic?: boolean;
   queued?: boolean;
   failed?: boolean;

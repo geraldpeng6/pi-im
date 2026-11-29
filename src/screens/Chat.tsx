@@ -29,6 +29,7 @@ interface ChatProps {
   onOpenPlugin: (id: string) => void;
   onStreamState: (state: "live" | "retrying" | "dead") => void;
   onPatch: (patch: Partial<BotState>) => void;
+  inject: { text: string; n: number };
 }
 
 function merge(server: ChatItem[], optimistic: ChatItem[]): ChatItem[] {
@@ -39,7 +40,7 @@ function merge(server: ChatItem[], optimistic: ChatItem[]): ChatItem[] {
   return [...map.values()].sort((a, b) => (a.at || 0) - (b.at || 0) || a.id - b.id);
 }
 
-export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRail, onOpenPlugin, onStreamState, onPatch }: ChatProps) {
+export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRail, onOpenPlugin, onStreamState, onPatch, inject }: ChatProps) {
   const [items, setItems] = useState<ChatItem[]>([]);
   const [live, setLive] = useState<ChatLive>(emptyLive);
   const [draft, setDraft] = useState("");
@@ -103,6 +104,7 @@ export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRa
       if (pending.length) {
         optimistic.current = pending;
         setItems((prev) => merge(prev, pending));
+        for (const row of rows) void flushOne(row);
       }
     });
     return close;
@@ -111,6 +113,12 @@ export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRa
   useEffect(() => {
     if (atBottom.current) scrollBottom();
   }, [items, live.text, live.tools]);
+
+  useEffect(() => {
+    if (!inject.n || !inject.text) return;
+    setDraft((prev) => (prev ? `${prev} ${inject.text}` : inject.text));
+    requestAnimationFrame(() => (document.querySelector('textarea[aria-label]') as HTMLTextAreaElement | null)?.focus());
+  }, [inject.n]);
 
   useEffect(() => {
     if (!jumpTo) return;
@@ -182,7 +190,7 @@ export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRa
     if (el.scrollTop < 60) void loadOlder();
   };
 
-  const groups = useMemoGroups(items);
+  const groups = useMemoGroups(collapseRuns(items), lang);
 
   const streaming = live.busy && Boolean(live.text || live.thinking || live.tools?.length);
   const idleThinking = live.busy && !streaming;
@@ -275,15 +283,34 @@ export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRa
   );
 }
 
-function useMemoGroups(items: ChatItem[]) {
+function collapseRuns(items: ChatItem[]): ChatItem[] {
+  const out: ChatItem[] = [];
+  for (const item of items) {
+    const last = out.at(-1);
+    if (item.role === "assistant" && last?.role === "assistant") {
+      out[out.length - 1] = {
+        ...last,
+        text: [last.text, item.text].filter(Boolean).join("\n\n") || undefined,
+        thinking: [last.thinking, item.thinking].filter(Boolean).join("\n\n") || undefined,
+        tools: [...(last.tools ?? []), ...(item.tools ?? [])],
+        endAt: item.at,
+      };
+      continue;
+    }
+    out.push({ ...item });
+  }
+  return out;
+}
+
+function useMemoGroups(items: ChatItem[], lang: Lang) {
   return useMemo(() => {
     const groups: { day: string; items: ChatItem[] }[] = [];
     for (const item of items) {
-      const label = new Date(item.at || Date.now()).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+      const label = new Date(item.at || Date.now()).toLocaleDateString(lang === "zh" ? "zh-CN" : "en", { weekday: "short", month: "short", day: "numeric" });
       const last = groups.at(-1);
       if (last?.day === label) last.items.push(item);
       else groups.push({ day: label, items: [item] });
     }
     return groups;
-  }, [items]);
+  }, [items, lang]);
 }
