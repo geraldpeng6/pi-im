@@ -2,6 +2,7 @@ import { RiArrowDownSLine, RiCheckLine, RiErrorWarningLine, RiTerminalBoxLine, R
 import { useState } from "react";
 import { Spinner } from "@/components/base/spinner/spinner";
 import { cx } from "@/utils/cx";
+import { useT } from "@app/lib/i18n";
 import type { ChatTool } from "@app/lib/types";
 
 function argSummary(tool: ChatTool): string {
@@ -14,6 +15,7 @@ function argSummary(tool: ChatTool): string {
 }
 
 export function ToolCard({ tool }: { tool: ChatTool }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const running = tool.status === "running" || tool.status === "pending" || tool.status === "sleeping" || tool.status === "waiting";
   const output = tool.output || tool.result;
@@ -42,7 +44,7 @@ export function ToolCard({ tool }: { tool: ChatTool }) {
         <div className="border-t border-border-button-default">
           {tool.args ? <pre className="max-h-40 overflow-auto border-b border-border-button-default bg-background-secondary-default/60 p-2.5 font-mono text-caption-2-regular text-text-secondary">{pretty(tool.args)}</pre> : null}
           {output ? <pre className="max-h-72 overflow-auto p-2.5 font-mono text-caption-2-regular leading-relaxed text-text-secondary">{output}</pre> : null}
-          {!output && running ? <div className="px-2.5 py-2 text-caption-2-regular text-text-tertiary">working…</div> : null}
+          {!output && running ? <div className="px-2.5 py-2 text-caption-2-regular text-text-tertiary">{t("tool.working")}</div> : null}
         </div>
       ) : null}
     </div>

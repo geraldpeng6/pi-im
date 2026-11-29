@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, getToken, setToken } from "@app/lib/api";
 import { defaultSettings, loadSettings, saveSettings } from "@app/lib/store";
-import { currentLang, type Lang } from "@app/lib/text";
+import { useLanguage } from "@app/lib/i18n";
 import { Chat } from "@app/screens/Chat";
 import { Login } from "@app/screens/Login";
 import { SettingsDrawer } from "@app/screens/SettingsDrawer";
@@ -30,7 +30,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [connection, setConnection] = useState<Connection>("dead");
   const [settings, setSettings] = useState<Settings>(defaultSettings);
-  const [lang, setLang] = useState<Lang>("en");
+  const { language: lang, setLanguage } = useLanguage();
   const [authMode, setAuthMode] = useState<"token" | "none">("token");
   const [canInstall, setCanInstall] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -41,9 +41,6 @@ export function App() {
   useEffect(() => {
     setSettings(loadSettings());
     setInstalled(standalone());
-    const language = currentLang();
-    setLang(language);
-    document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
     const onPrompt = (event: Event) => { event.preventDefault(); setInstallEvent(event as unknown as BeforeInstall); setCanInstall(true); };
     const onInstalled = () => { setInstalled(true); setCanInstall(false); };
     window.addEventListener("beforeinstallprompt", onPrompt);
@@ -110,12 +107,6 @@ export function App() {
   }, [phase, loadBot, loadSidebar]);
 
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), 2600); return () => clearTimeout(t); }, [toast]);
-
-  const changeLang = (next: Lang) => {
-    setLang(next);
-    document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
-    try { localStorage.setItem("pi-im-lang", next); } catch { /* ignore */ }
-  };
 
   const newTask = async () => {
     setPlugin(null);
@@ -203,8 +194,6 @@ export function App() {
           onInstall={() => void install()}
           ios={ios}
           tokenAuth={authMode === "token"}
-          lang={lang}
-          onLang={changeLang}
         />
       </div>
     </div>
