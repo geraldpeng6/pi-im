@@ -1,0 +1,11 @@
+.git
+.gitignore
+node_modules
+dist
+dist-server
+data
+.env
+*.log
+tsconfig.tsbuildinfo
+docs/shots
+.cursor
