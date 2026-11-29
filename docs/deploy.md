@@ -14,7 +14,7 @@ Nothing outside the app container is written by the deploy; the model gateway is
 | Dashboard | <https://npchy.tailbd35f2.ts.net:8445> (tailnet, `tailscale serve --https=8445 8000`) / <http://192.168.0.69:8000> (LAN) / `http://127.0.0.1:18000` (host tunnel) |
 | Admin login | `ops@pi.im` / `coolify123` |
 | API base | `http://127.0.0.1:8000/api/v1` |
-| API token | `1|XGpblDXnSAf2ORpjkXNaaAjXlHmBbPFKs72OiYjn99dd82e8` (root, team-wide, expires in 1 year) |
+| API token | `AloQTyNW56QOdx2sNM7ZdPBOht3HVq4rHQNRy3F5` (root, team-wide, expires in 1 year) |
 | Project | `jfmdln0ocxxdb6sx0sgnmvia` (`pi-im`) |
 | Environment | `production` |
 | Application | `lrk68bpgmn5bdb0ueaqaawp8` (`pi-im`) |
@@ -51,7 +51,7 @@ Without a webhook, deploy on demand:
 
 ```bash
 curl -sS -X POST http://127.0.0.1:8000/api/v1/deploy \
-  -H "Authorization: Bearer 1|XGpblDXnSAf2ORpjkXNaaAjXlHmBbPFKs72OiYjn99dd82e8" \
+  -H "Authorization: Bearer AloQTyNW56QOdx2sNM7ZdPBOht3HVq4rHQNRy3F5" \
   -H "Content-Type: application/json" \
   -d '{"uuid":"lrk68bpgmn5bdb0ueaqaawp8"}'
 ```
