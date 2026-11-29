@@ -37,7 +37,8 @@ the tailnet only.
 - Environment: `IM_AUTH=none`, `IM_DATA_DIR=/data`, `IM_WORK_DIR=/workspace`,
   `IM_HOST=::` (dual-stack), `MAGPIE_BASE_URL=http://host.docker.internal:3425/v1`.
 - `--add-host=host.docker.internal:host-gateway` is set as a custom docker run option.
-- Health check: `GET /healthz` on port `8791`, every 30 s.
+- Health check: the image's own `HEALTHCHECK` (`GET /healthz`); Coolify's override is disabled
+  because the slim runtime image has no curl/wget.
 - `tailscale serve --bg --tcp 8792 tcp://127.0.0.1:8792` fronts the tailnet name on 8792
   (the hostname also resolves to Funnel ingress addresses that only accept 80/443, so the
   plain port needs the serve passthrough).
