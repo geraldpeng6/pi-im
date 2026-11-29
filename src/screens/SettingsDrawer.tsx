@@ -17,9 +17,10 @@ interface SettingsProps {
   installed: boolean;
   onInstall: () => void;
   ios: boolean;
+  tokenAuth: boolean;
 }
 
-export function SettingsDrawer({ open, onClose, settings, onChange, onLogout, canInstall, installed, onInstall, ios }: SettingsProps) {
+export function SettingsDrawer({ open, onClose, settings, onChange, onLogout, canInstall, installed, onInstall, ios, tokenAuth }: SettingsProps) {
   const [copied, setCopied] = useState(false);
   const [permission, setPermission] = useState(typeof Notification !== "undefined" ? Notification.permission : "denied");
 
@@ -89,11 +90,15 @@ export function SettingsDrawer({ open, onClose, settings, onChange, onLogout, ca
           </section>
 
           <section>
-            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">Connection</p>
-            <div className="space-y-2">
-              <Button variant="secondary" className="w-full justify-start" leadingIcon={RiClipboardLine} onClick={() => void copy()}>{copied ? "Token copied" : "Copy device token"}</Button>
-              <Button variant="ghost" className="w-full justify-start" leadingIcon={RiLogoutBoxRLine} onClick={onLogout}>Lock this device</Button>
-            </div>
+            <p className="mb-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">Access</p>
+            {tokenAuth ? (
+              <div className="space-y-2">
+                <Button variant="secondary" className="w-full justify-start" leadingIcon={RiClipboardLine} onClick={() => void copy()}>{copied ? "Token copied" : "Copy device token"}</Button>
+                <Button variant="ghost" className="w-full justify-start" leadingIcon={RiLogoutBoxRLine} onClick={onLogout}>Lock this device</Button>
+              </div>
+            ) : (
+              <p className="rounded-2xl border border-border-button-default p-2.5 text-caption-1-regular leading-relaxed text-text-tertiary">No token: reachable only over your Tailscale tailnet.</p>
+            )}
           </section>
 
           <p className="text-caption-2-regular leading-relaxed text-text-tertiary">

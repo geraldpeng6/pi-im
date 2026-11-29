@@ -20,6 +20,7 @@ npm start                # http://127.0.0.1:8791
 |---|---|---|
 | `IM_PORT` | `8791` | Listen port (loopback only). |
 | `IM_TOKEN` | generated | Fixed device token instead of `data/token`. |
+| `IM_AUTH` | `token` | `none` disables the bearer check (pair with a tailnet-only proxy). |
 | `MAGPIE_BASE_URL` | `http://127.0.0.1:3425/v1` | OpenAI-compatible gateway base URL. |
 | `IM_MODEL` | `group/main` | Gateway model id. |
 | `MAGPIE_API_KEY` | `local` | Gateway key if the gateway checks one. |
@@ -51,7 +52,7 @@ tailscale serve --bg 8791
 # https://<machine>.<tailnet>.ts.net/
 ```
 
-Everything stays tailnet-only; the bearer token still gates `/v1`. Plain `http://<tailnet-ip>:8791/` works too when the server is started with `IM_HOST=0.0.0.0`, but has no Service Worker.
+Everything stays tailnet-only. For a tailnet-only box you can drop the token entirely with `IM_AUTH=none`; otherwise the bearer token still gates `/v1`. Plain `http://<tailnet-ip>:8791/` works too when the server is started with `IM_HOST=0.0.0.0`, but has no Service Worker.
 
 ## API
 
@@ -83,6 +84,6 @@ public/        manifest, service worker, icons, offline page
 
 ## Security & limits
 
-- A token holder gets the agent's shell and filesystem access in the work dir. Bind is loopback; put it behind your own TLS/reverse proxy before exposing it.
+- A caller gets the agent's shell and filesystem access in the work dir. Default bind is loopback; expose it through Tailscale Serve (tailnet-only) or your own TLS proxy. `IM_AUTH=none` trusts whatever can reach the port.
 - Single-user, single-device design. Native Web Push is not wired; alerts need the app open. There is no per-chat model picker (the `set_chat_title` tool is the only agent-side app tool).
 - SQLite is single-process; run one server per data directory.

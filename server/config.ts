@@ -16,7 +16,10 @@ export const MODEL_PROVIDER = "magpie";
 mkdirSync(DATA_DIR, { recursive: true });
 mkdirSync(WORK_DIR, { recursive: true });
 
+export const AUTH_MODE: "token" | "none" = process.env.IM_AUTH === "none" ? "none" : "token";
+
 export const TOKEN = (() => {
+  if (AUTH_MODE === "none") return "";
   if (process.env.IM_TOKEN) return process.env.IM_TOKEN;
   const file = path.join(DATA_DIR, "token");
   if (existsSync(file)) return readFileSync(file, "utf8").trim();

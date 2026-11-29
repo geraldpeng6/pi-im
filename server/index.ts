@@ -4,7 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { LiveDoc, type ConversationId, type EntryId, type SubmissionId } from "@earendil-works/pi-durable";
-import { DATA_DIR, HOST, MODEL_ID, PORT, ROOT, TOKEN, WORK_DIR } from "./config.ts";
+import { AUTH_MODE, DATA_DIR, HOST, MODEL_ID, PORT, ROOT, TOKEN, WORK_DIR } from "./config.ts";
 import * as catalog from "./catalog.ts";
 import { normalize } from "./format.ts";
 import {
@@ -34,7 +34,7 @@ function keyOk(given: string | undefined): boolean {
 app.get("/healthz", (_req, res) => res.json({ ok: true }));
 
 app.use((req: Request, res: Response, next: NextFunction) => {
-  if (!req.path.startsWith("/v1/")) return next();
+  if (!req.path.startsWith("/v1/") || AUTH_MODE === "none") return next();
   const header = req.headers.authorization?.replace(/^Bearer\s+/i, "") ?? (req.headers["x-pi-token"] as string | undefined);
   if (!keyOk(header)) return res.status(401).json({ error: { code: "unauthorized", message: "Bad or missing device token." } });
   next();
@@ -52,6 +52,7 @@ app.get("/v1/session", async (_req, res) => {
   res.json({
     name: "Pi IM",
     version: 1,
+    auth: AUTH_MODE,
     model: MODEL_ID,
     dataDir: DATA_DIR,
     workDir: path.dirname(DATA_DIR),
@@ -244,7 +245,8 @@ app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
 
 const server = app.listen(PORT, HOST, () => {
   console.log(`pi-im on http://${HOST}:${PORT}`);
-  console.log(`token: ${TOKEN}`);
+  if (AUTH_MODE === "none") console.log("auth: off (tailnet only)");
+  else console.log(`token: ${TOKEN}`);
 });
 
 void getHarness().catch((error) => {

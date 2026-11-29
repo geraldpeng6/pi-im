@@ -17,9 +17,10 @@ interface ThreadListProps {
   onSettings: () => void;
   query: string;
   onQuery: (value: string) => void;
+  authMode: "token" | "none";
 }
 
-export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSettings, query, onQuery }: ThreadListProps) {
+export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSettings, query, onQuery, authMode }: ThreadListProps) {
   const term = query.trim().toLowerCase();
   const shown = term ? threads.filter((t) => `${t.title} ${t.preview}`.toLowerCase().includes(term)) : threads;
   const unread = threads.reduce((sum, t) => sum + t.unread, 0);
@@ -93,7 +94,7 @@ export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSet
       </div>
 
       <footer className="flex items-center justify-between border-t border-border-button-default/60 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-caption-2-regular text-text-tertiary">
-        <span className="inline-flex items-center gap-1"><RiShieldCheckLine className="size-3.5" /> local · bearer token</span>
+        <span className="inline-flex items-center gap-1"><RiShieldCheckLine className="size-3.5" /> local · {authMode === "none" ? "tailnet only" : "bearer token"}</span>
         <button type="button" onClick={onSettings} className="hidden items-center gap-1 hover:text-text-secondary sm:inline-flex"><RiSettings3Line className="size-3.5" /> settings</button>
       </footer>
     </section>

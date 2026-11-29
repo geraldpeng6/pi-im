@@ -31,6 +31,7 @@ export function App() {
   const [installed, setInstalled] = useState(false);
   const [installEvent, setInstallEvent] = useState<BeforeInstall | null>(null);
   const [toast, setToast] = useState("");
+  const [authMode, setAuthMode] = useState<"token" | "none">("token");
   const activeRef = useRef<string | null>(null);
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
@@ -73,9 +74,11 @@ export function App() {
   useEffect(() => {
     let cancelled = false;
     const boot = async () => {
-      if (!getToken()) return setPhase("locked");
       try {
-        await api("/v1/session");
+        const session = await api<{ auth?: string }>("/v1/session");
+        const mode = session.auth === "none" ? "none" : "token";
+        setAuthMode(mode);
+        if (mode === "token" && !getToken()) return setPhase("locked");
         if (cancelled) return;
         setPhase("ready");
         const rows = await loadThreads();
@@ -184,12 +187,12 @@ export function App() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_40rem_at_20%_-10%,color-mix(in_oklch,var(--color-accent-400)_12%,transparent),transparent_60%),radial-gradient(50rem_35rem_at_100%_110%,color-mix(in_oklch,var(--color-emerald-400)_9%,transparent),transparent_60%)]" />
       <div className="relative z-10 flex h-full w-full p-0 sm:p-3 md:gap-3">
         <aside className={`hidden h-full w-[350px] shrink-0 overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default/72 shadow-xl backdrop-blur-2xl md:block ${active ? "" : "md:block"}`}>
-          <ThreadList threads={threads} activeId={activeId} connection={connection} onOpen={open} onNew={() => void newThread()} onSettings={() => setSettingsOpen(true)} query={query} onQuery={setQuery} />
+          <ThreadList threads={threads} activeId={activeId} connection={connection} onOpen={open} onNew={() => void newThread()} onSettings={() => setSettingsOpen(true)} query={query} onQuery={setQuery} authMode={authMode} />
         </aside>
 
         {!active ? (
           <div className="h-full w-full md:hidden">
-            <ThreadList threads={threads} activeId={activeId} connection={connection} onOpen={open} onNew={() => void newThread()} onSettings={() => setSettingsOpen(true)} query={query} onQuery={setQuery} />
+            <ThreadList threads={threads} activeId={activeId} connection={connection} onOpen={open} onNew={() => void newThread()} onSettings={() => setSettingsOpen(true)} query={query} onQuery={setQuery} authMode={authMode} />
           </div>
         ) : null}
 
@@ -228,6 +231,7 @@ export function App() {
           settings={settings}
           onChange={updateSettings}
           onLogout={lock}
+          tokenAuth={authMode === "token"}
           canInstall={canInstall}
           installed={installed}
           onInstall={() => void install()}
