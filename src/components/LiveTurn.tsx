@@ -36,7 +36,7 @@ export const LiveTurn = memo(function LiveTurn({ live, lang, onGrow }: LiveTurnP
       <div className="w-7 shrink-0 pt-0.5">
         <Avatar size="md" initials="P" className="size-7 bg-neutral-950 text-caption-1-semibold text-white dark:bg-white dark:text-neutral-950" />
       </div>
-      <div className="min-w-0 max-w-[84%] space-y-1.5">
+      <div className="min-w-0 w-full max-w-[84%] space-y-1.5">
         {steps.length ? (
           <ExecutionFold
             steps={steps}
