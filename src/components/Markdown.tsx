@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, memo, type ReactNode } from "react";
 
 const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<]+)/g;
 
@@ -40,7 +40,13 @@ function plain(text: string): ReactNode[] {
   return out;
 }
 
-export function Markdown({ text }: { text: string }) {
+interface MarkdownProps {
+  text: string;
+  /** Blinking caret after the content. */
+  cursor?: boolean;
+}
+
+function MarkdownBase({ text, cursor = false }: MarkdownProps) {
   const parts = text.split(/```(\w*)\n?([\s\S]*?)```/g);
   const nodes: ReactNode[] = [];
   const plain_ = plain;
@@ -58,5 +64,13 @@ export function Markdown({ text }: { text: string }) {
       );
     }
   }
-  return <div className="whitespace-pre-wrap break-words">{nodes}</div>;
+  return (
+    <div className="whitespace-pre-wrap break-words">
+      {nodes}
+      {cursor ? <span aria-hidden className="ms-0.5 inline-block h-3.5 w-1.5 animate-pulse rounded-sm bg-accent-500 align-middle" /> : null}
+    </div>
+  );
 }
+
+/** Mocked by `text`: a re-render with the same text does not reparse it. */
+export const Markdown = memo(MarkdownBase);

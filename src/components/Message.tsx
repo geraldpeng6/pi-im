@@ -4,6 +4,7 @@ import { ExecutionFold, type ExecutionStep } from "@app/components/ExecutionFold
 import { Markdown } from "@app/components/Markdown";
 import { clock, hueStyle, initials } from "@app/lib/store";
 import { tr, type Lang } from "@app/lib/text";
+import { summarizeArgs } from "@app/lib/tool-text";
 import type { ChatItem } from "@app/lib/types";
 import { cx } from "@/utils/cx";
 
@@ -15,16 +16,6 @@ export interface MessageProps {
   hue: number;
   lang: Lang;
   onRetry?: (item: ChatItem) => void;
-}
-
-function summarizeArgs(raw: string): string {
-  if (!raw) return "";
-  try {
-    const args = JSON.parse(raw) as Record<string, unknown>;
-    return String(args.command ?? args.path ?? args.query ?? args.title ?? args.pattern ?? raw).slice(0, 100);
-  } catch {
-    return raw.slice(0, 100);
-  }
 }
 
 export function Message({ item, showAvatar, showMeta, title, hue, lang, onRetry }: MessageProps) {

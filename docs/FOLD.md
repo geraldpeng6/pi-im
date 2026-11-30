@@ -75,3 +75,16 @@ grammatical with any count.
 `useElapsed(startedAt, running)` returns elapsed milliseconds, re-rendering once
 a second while `running` and freezing otherwise. Pass an `endedAt` to the
 component to clamp the displayed duration.
+
+## Live turns
+
+`LiveTurn` (`src/components/LiveTurn.tsx`) renders the in-flight assistant turn
+with one fold: one running/done thinking step plus one step per tool call,
+keyed by `callId`, with arguments and output in scrollable detail. It starts
+expanded while the turn runs and auto-collapses when the turn settles. Answer
+text is revealed by `useSmoothedText` on animation frames and drawn with the
+memoized `Markdown`; the caret follows only while the turn is busy.
+
+`liveSteps(live)` builds those steps outside React so the mapping is unit
+tested; thinking carries a 160-character excerpt in the headline and the full
+text in the expanded row.

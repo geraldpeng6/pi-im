@@ -8,12 +8,12 @@ import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from "@/components/bas
 import { Skeleton } from "@/components/base/skeleton/skeleton";
 import { Composer } from "@app/components/Composer";
 import { Message } from "@app/components/Message";
-import { ToolCard } from "@app/components/ToolCard";
+import { LiveTurn } from "@app/components/LiveTurn";
 import { api, openStream } from "@app/lib/api";
 import { outbox, playPing, uid } from "@app/lib/store";
 import { tr, type Lang } from "@app/lib/text";
 import type { BotState, PluginInfo } from "@app/lib/bot-types";
-import type { ChatItem, ChatLive, ChatTool, Settings, View } from "@app/lib/types";
+import type { ChatItem, ChatLive, Settings, View } from "@app/lib/types";
 import { cx } from "@/utils/cx";
 
 const emptyLive: ChatLive = { busy: false, inbox: [], usage: { input: 0, output: 0, total: 0 } };
@@ -54,7 +54,7 @@ export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRa
   const openedPlugins = useRef<Set<string>>(new Set());
   const lastCount = useRef(0);
 
-  const scrollBottom = () => requestAnimationFrame(() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight }));
+  const scrollBottom = useCallback(() => requestAnimationFrame(() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight })), []);
 
   const openToolPlugins = useCallback((list: ChatItem[]) => {
     for (const item of list) for (const tool of item.tools ?? []) {
@@ -252,16 +252,7 @@ export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRa
             </div>
           ) : null}
 
-          {streaming ? (
-            <div className="flex gap-2">
-              <div className="w-7 shrink-0 pt-0.5"><Avatar size="md" initials="P" className="size-7 bg-neutral-950 text-caption-1-semibold text-white dark:bg-white dark:text-neutral-950" /></div>
-              <div className="min-w-0 max-w-[84%] space-y-1.5">
-                {live.tools?.length ? live.tools.map((tool: ChatTool) => <ToolCard key={tool.callId} tool={tool} />) : null}
-                {live.thinking ? <div className="line-clamp-4 whitespace-pre-wrap rounded-xl border border-dashed border-border-button-default px-3 py-2 text-caption-1-regular italic text-text-tertiary">{live.thinking}</div> : null}
-                {live.text ? <div className="rounded-2xl rounded-bl-md border border-border-button-default bg-background-primary-default px-3.5 py-2.5 text-body-regular leading-relaxed shadow-sm"><span className="whitespace-pre-wrap break-words">{live.text}</span><span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse rounded-sm bg-accent-500 align-middle" /></div> : null}
-              </div>
-            </div>
-          ) : null}
+          {streaming ? <LiveTurn live={live} lang={lang} onGrow={scrollBottom} /> : null}
 
           {idleThinking ? <div className="flex gap-2 pb-2"><AgentThinking variant="infinity" label={tr(lang, "thinking", "思考中")} showTimer className="pt-1.5" /></div> : null}
           <div className="h-2" />
