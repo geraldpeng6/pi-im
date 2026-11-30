@@ -12,7 +12,7 @@
     "pretest": "node scripts/check-i18n.mjs",
     "test": "npm run check:i18n && npm run check:plugins && npm run test:apps",
     "check:plugins": "tsx scripts/check-plugins.ts",
-    "test:apps": "tsx --test --test-force-exit test/apps.*.test.ts"
+    "test:apps": "tsx --test --test-force-exit test/*.test.ts"
   },
   "dependencies": {
     "@earendil-works/chord": "^1.7.0",

@@ -60,8 +60,20 @@ export function saveSettings(settings: Settings) {
   }
 }
 
+/** Formats 16 random bytes as a lowercase UUIDv4 (version/variant bits patched in place). */
+export function uuidFromBytes(bytes: Uint8Array): string {
+  const b = Uint8Array.from(bytes.subarray(0, 16));
+  b[6] = (b[6]! & 0x0f) | 0x40;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  const hex = Array.from(b, (v) => v.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 export function uid(): string {
-  return crypto.randomUUID();
+  // crypto.randomUUID needs a secure context (absent on plain http origins); getRandomValues does not.
+  if (typeof globalThis.crypto?.randomUUID === "function") return globalThis.crypto.randomUUID();
+  if (typeof globalThis.crypto?.getRandomValues === "function") return uuidFromBytes(globalThis.crypto.getRandomValues(new Uint8Array(16)));
+  return uuidFromBytes(Uint8Array.from({ length: 16 }, () => Math.floor(Math.random() * 256)));
 }
 
 export function hueStyle(hue: number): { background: string; color: string } {
