@@ -16,6 +16,7 @@ The concrete host values are in `docs/deploy.local.md` (gitignored).
 - Custom run options: `--add-host=host.docker.internal:host-gateway --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock --group-add <docker gid>`.
 - The Coolify proxy stays `NONE`; reach the app through the published port.
 - Health check: `GET /healthz` on `8791`, every 30 s.
+- HTTPS: `tailscale serve --bg --https=9444 http://127.0.0.1:8792` exposes the published port as `https://<host>.<tailnet>.ts.net:9444/` (tailnet only). Browsers need that origin: `crypto.randomUUID` and Service Workers are secure-context only.
 
 ## Redeploy
 

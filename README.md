@@ -60,18 +60,22 @@ UI copy lives in `src/locales/{en,zh}.ts` through `src/lib/i18n.tsx`; `npm run c
 
 ## Remote access (Tailscale)
 
-Tailscale Serve gives the app a TLS origin scoped to your tailnet (Service Workers and install need HTTPS):
+Tailscale Serve gives the app a TLS origin scoped to your tailnet (Service Workers, camera, and `crypto.randomUUID` need HTTPS):
 
 ```bash
-tailscale serve --bg 8791
-# https://<machine>.<tailnet>.ts.net/
+tailscale serve --bg --https=9444 http://127.0.0.1:8792
+# https://<machine>.<tailnet>.ts.net:9444/
 ```
+
+A dedicated HTTPS port maps to the container's published port, so the plain-HTTP URL stays available next to it.
 
 Everything stays tailnet-only. For a tailnet-only box you can drop the token entirely with `IM_AUTH=none`; otherwise the bearer token still gates `/v1`. Plain `http://<tailnet-ip>:8791/` works too when the server is started with `IM_HOST=0.0.0.0`, but has no Service Worker.
 
 ## Deploy
 
 Coolify on `npchy` builds `Dockerfile` from `main` and runs one unprivileged container with `/data` and `/workspace` volumes. Admin URL, app id, deploy key and the redeploy call live in `docs/deploy.md`.
+
+The deployment answers on plain `http://<host>:8792` and, over HTTPS, at `https://npchy.tailbd35f2.ts.net:9444/` (`tailscale serve --bg --https=9444 http://127.0.0.1:8792`). Use the HTTPS URL for browser testing: on the plain-HTTP origin `crypto.randomUUID` is missing.
 
 ## API
 
