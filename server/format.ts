@@ -73,11 +73,16 @@ export function normalize(view: ConversationView, thread: { id: string; title: s
   const items: ChatItem[] = [];
   const results = new Map<string, ToolResultMessage>();
   const knownCalls = new Set<string>();
+  const callArgs = new Map<string, string>();
   for (const entry of view.entries) {
     if (entry.kind === "pi.assistant") {
       for (const msg of entry.model ?? []) {
         if (msg.role !== "assistant") continue;
-        for (const block of msg.content) if (block.type === "toolCall") knownCalls.add(block.id);
+        for (const block of msg.content) {
+          if (block.type !== "toolCall") continue;
+          knownCalls.add(block.id);
+          callArgs.set(block.id, clip(JSON.stringify(block.arguments ?? {}), 1200));
+        }
       }
     }
     if (entry.kind !== "pi.tool-result") continue;
@@ -182,7 +187,7 @@ export function normalize(view: ConversationView, thread: { id: string; title: s
     retryError: liveDoc?.generation?.retry?.error,
     text: gen ? clip(gen.content.filter((b) => b.type === "text").map((b) => b.text).join("\n")) : undefined,
     thinking: gen ? clip(gen.content.filter((b) => b.type === "thinking").map((b) => b.thinking).join("\n")) : undefined,
-    tools: liveDoc?.tools?.map((tool) => ({ ...tool, plugin: (tool as { details?: { plugin?: { id: string; layout?: string } } }).details?.plugin })),
+    tools: liveDoc?.tools?.map((tool) => ({ ...tool, args: tool.args || callArgs.get(tool.callId) || "", plugin: (tool as { details?: { plugin?: { id: string; layout?: string } } }).details?.plugin })),
     inbox: (inboxDoc?.items ?? liveDoc?.inbox ?? []).map((i) => ({ id: i.id, mode: i.mode, content: (i as { content?: string }).content })),
     runFailure: liveDoc?.runFailure,
     compaction: liveDoc?.compaction,
