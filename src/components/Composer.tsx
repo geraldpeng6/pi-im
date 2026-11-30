@@ -1,4 +1,4 @@
-import { RiArrowUpLine, RiAttachment2, RiMicLine, RiSendPlane2Fill, RiStopCircleLine } from "@remixicon/react";
+import { CircleXIcon, PaperclipIcon, PhoneIcon, SendIcon } from "@app/components/KubaiIcon";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ComposerLoader } from "@/components/application/composer-loader/composer-loader";
 import { IconButton } from "@/components/base/buttons/icon-button";
@@ -32,6 +32,10 @@ export interface ComposerProps {
   enterSends: boolean;
   lang: Lang;
   disabled?: boolean;
+}
+
+function SendGlyph({ className }: { className?: string }) {
+  return <SendIcon className={cx(className, "kubai-send")} />;
 }
 
 export function Composer({ threadId, busy, draft, onDraft, onSend, onStop, enterSends, lang, disabled }: ComposerProps) {
@@ -134,7 +138,7 @@ export function Composer({ threadId, busy, draft, onDraft, onSend, onStop, enter
           <IconButton
             size="small"
             aria-label={tr(lang, "Attach file", "添加附件")}
-            icon={RiAttachment2}
+            icon={PaperclipIcon}
             onClick={() => fileRef.current?.click()}
             disabled={attaching}
             className="mb-0.5 border-0 bg-transparent shadow-none"
@@ -146,12 +150,12 @@ export function Composer({ threadId, busy, draft, onDraft, onSend, onStop, enter
               aria-label={listening ? tr(lang, "Stop dictation", "停止语音") : tr(lang, "Dictate", "语音输入")}
               onClick={dictate}
               className={cx("mb-0.5 border-0 bg-transparent shadow-none", listening && "text-accent-500")}
-              icon={RiMicLine}
+              icon={PhoneIcon}
             />
           ) : null}
           {busy ? (
             <button type="button" onClick={onStop} aria-label={tr(lang, "Stop", "停止")} className="mb-0.5 grid size-9 place-items-center rounded-full bg-accent-500 text-white transition-transform active:scale-95">
-              <RiStopCircleLine className="size-4" />
+              <CircleXIcon className="size-4" />
             </button>
           ) : (
             <IconButton
@@ -159,7 +163,7 @@ export function Composer({ threadId, busy, draft, onDraft, onSend, onStop, enter
               onClick={send}
               disabled={!draft.trim() || disabled}
               className="mb-0.5 border-0 bg-accent-500 text-white shadow-none hover:bg-accent-600 disabled:bg-background-secondary-default disabled:text-text-tertiary"
-              icon={draft.trim() ? RiArrowUpLine : RiSendPlane2Fill}
+              icon={SendGlyph}
             />
           )}
         </div>

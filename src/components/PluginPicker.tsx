@@ -1,8 +1,7 @@
-import { RiPlugLine } from "@remixicon/react";
+import { CompassIcon, LoaderIcon } from "@app/components/KubaiIcon";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/base/buttons/button";
 import { CloseButton } from "@/components/base/buttons/close-button";
-import { Spinner } from "@/components/base/spinner/spinner";
 import { fetchPlugins } from "@app/lib/plugin";
 import type { PluginSummary } from "@app/lib/plugin";
 
@@ -60,7 +59,7 @@ export function PluginPicker({ open, lang, labels, onClose, onOpen }: PluginPick
     <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/40 p-3 backdrop-blur-[2px]" onClick={(event) => event.target === event.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label={labels.title} className="flex max-h-[80dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default shadow-2xl">
         <header className="flex items-center gap-2 border-b border-border-button-default py-2 pe-2 ps-4">
-          <RiPlugLine className="size-4 text-text-tertiary" />
+          <CompassIcon className="size-4 text-text-tertiary" />
           <h2 className="flex-1 text-title-3-semibold text-text-primary">{labels.title}</h2>
           <CloseButton size="md" aria-label={labels.close} onClick={onClose} />
         </header>
@@ -74,7 +73,7 @@ export function PluginPicker({ open, lang, labels, onClose, onOpen }: PluginPick
             </div>
           ) : !plugins ? (
             <div className="grid place-items-center p-6">
-              <Spinner />
+              <LoaderIcon size={28} animated="spin" />
             </div>
           ) : plugins.length === 0 ? (
             <p className="p-4 text-center text-body-2-regular text-text-tertiary">{labels.empty}</p>
@@ -88,7 +87,7 @@ export function PluginPicker({ open, lang, labels, onClose, onOpen }: PluginPick
                     className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start transition-colors hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
                   >
                     <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-background-secondary-default text-text-secondary">
-                      <RiPlugLine className="size-4" />
+                      <CompassIcon className="size-4" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-body-2-medium text-text-primary">{plugin.name[lang] || plugin.name.en}</span>

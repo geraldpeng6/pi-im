@@ -1,4 +1,4 @@
-import { RiArrowRightLine, RiClipboardLine, RiLock2Line } from "@remixicon/react";
+import { ChevronRightIcon, FileTextIcon, LockIcon } from "@app/components/KubaiIcon";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
@@ -57,7 +57,7 @@ export function Login({ onDone }: { onDone: () => void }) {
         </p>
         {error ? <p className="mt-2 text-caption-1-regular text-red-500">{error}</p> : null}
 
-        <Button type="submit" variant="primary" className="mt-5 w-full" disabled={!value.trim() || busy} leadingIcon={RiLock2Line} trailingIcon={RiArrowRightLine}>
+        <Button type="submit" variant="primary" className="mt-5 w-full" disabled={!value.trim() || busy} leadingIcon={LockIcon} trailingIcon={ChevronRightIcon}>
           {busy ? t("login.checking") : t("login.unlock")}
         </Button>
         <button
@@ -65,7 +65,7 @@ export function Login({ onDone }: { onDone: () => void }) {
           className="mt-3 inline-flex w-full items-center justify-center gap-1 text-caption-2-regular text-text-tertiary hover:text-text-secondary"
           onClick={() => void navigator.clipboard?.readText().then((text) => setValue(text.trim())).catch(() => undefined)}
         >
-          <RiClipboardLine className="size-3.5" /> {t("login.paste")}
+          <FileTextIcon className="size-3.5" /> {t("login.paste")}
         </button>
       </form>
     </main>

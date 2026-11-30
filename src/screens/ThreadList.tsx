@@ -1,4 +1,4 @@
-import { RiAddLine, RiErrorWarningLine, RiPushpin2Fill, RiSearchLine, RiSettings3Line, RiShieldCheckLine } from "@remixicon/react";
+import { BotIcon, CircleAlertIcon, CirclePlusIcon, LockIcon, PaperclipIcon, SettingsIcon } from "@app/components/KubaiIcon";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Button } from "@/components/base/buttons/button";
 import { IconButton } from "@/components/base/buttons/icon-button";
@@ -46,8 +46,8 @@ export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSet
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <IconButton aria-label={t("threadList.newChat")} icon={RiAddLine} onClick={onNew} />
-            <IconButton aria-label={t("threadList.settings")} icon={RiSettings3Line} onClick={onSettings} className="" />
+            <IconButton aria-label={t("threadList.newChat")} icon={CirclePlusIcon} onClick={onNew} />
+            <IconButton aria-label={t("threadList.settings")} icon={SettingsIcon} onClick={onSettings} className="" />
           </div>
         </div>
         <SearchField aria-label={t("threadList.search")} placeholder={t("threadList.search")} value={query} onChange={onQuery} />
@@ -58,7 +58,7 @@ export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSet
           <div className="mx-2 mt-6 rounded-3xl border border-dashed border-border-button-default p-6 text-center">
             <p className="text-body-2-semibold text-text-primary">{t("threadList.noChats")}</p>
             <p className="mt-1 text-caption-1-regular text-text-tertiary">{t("threadList.noChatsHint")}</p>
-            <Button className="mt-3" size="small" onClick={onNew} leadingIcon={RiAddLine}>{t("threadList.newChat")}</Button>
+            <Button className="mt-3" size="small" onClick={onNew} leadingIcon={CirclePlusIcon}>{t("threadList.newChat")}</Button>
           </div>
         ) : null}
         {term && !shown.length && threads.length ? <p className="px-3 py-6 text-center text-caption-1-regular text-text-tertiary">{t("threadList.noMatches", { query })}</p> : null}
@@ -79,12 +79,13 @@ export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSet
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-1">
+                {activeId === thread.id ? <BotIcon className="size-3 shrink-0" animated="bob" /> : null}
                 <span className={cx("min-w-0 flex-1 truncate text-body-2-semibold", thread.unread ? "text-text-primary" : "text-text-primary")}>{thread.title}</span>
-                {thread.pinned ? <RiPushpin2Fill className="size-3 shrink-0 text-text-quaternary" /> : null}
+                {thread.pinned ? <PaperclipIcon className="size-3 shrink-0 text-text-quaternary" /> : null}
                 <span className="shrink-0 text-caption-2-regular text-text-tertiary">{clock(thread.lastAt)}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                {thread.failure && !thread.busy ? <RiErrorWarningLine className="size-3 shrink-0 text-amber-500" /> : null}
+                {thread.failure && !thread.busy ? <CircleAlertIcon className="size-3 shrink-0 text-amber-500" animated="shake" /> : null}
                 <span className={cx("min-w-0 flex-1 truncate text-caption-1-regular", thread.unread ? "font-medium text-text-secondary" : "text-text-tertiary")}>
                   {thread.preview || t("threadList.noMessages")}
                 </span>
@@ -96,8 +97,8 @@ export function ThreadList({ threads, activeId, connection, onOpen, onNew, onSet
       </div>
 
       <footer className="flex items-center justify-between border-t border-border-button-default/60 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-caption-2-regular text-text-tertiary">
-        <span className="inline-flex items-center gap-1"><RiShieldCheckLine className="size-3.5" /> {t("threadList.local")} · {authMode === "none" ? t("threadList.tailnetOnly") : t("threadList.bearerToken")}</span>
-        <button type="button" onClick={onSettings} className="hidden items-center gap-1 hover:text-text-secondary sm:inline-flex"><RiSettings3Line className="size-3.5" /> {t("threadList.footerSettings")}</button>
+        <span className="inline-flex items-center gap-1"><LockIcon className="size-3.5" /> {t("threadList.local")} · {authMode === "none" ? t("threadList.tailnetOnly") : t("threadList.bearerToken")}</span>
+        <button type="button" onClick={onSettings} className="hidden items-center gap-1 hover:text-text-secondary sm:inline-flex"><SettingsIcon className="size-3.5" /> {t("threadList.footerSettings")}</button>
       </footer>
     </section>
   );

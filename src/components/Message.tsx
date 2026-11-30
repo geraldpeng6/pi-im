@@ -1,4 +1,4 @@
-import { RiCheckLine, RiErrorWarningLine, RiTimeLine } from "@remixicon/react";
+import { CircleAlertIcon, CircleCheckIcon, SyncIcon } from "@app/components/KubaiIcon";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { ExecutionFold, type ExecutionStep } from "@app/components/ExecutionFold";
 import { Markdown } from "@app/components/Markdown";
@@ -80,8 +80,8 @@ export function Message({ item, showAvatar, showMeta, title, hue, lang, onRetry 
           <div className={cx("mt-1 flex items-center gap-1 text-caption-2-regular text-text-tertiary", mine && "flex-row-reverse")}>
             <span>{clock(item.at || Date.now())}</span>
             {mine ? item.failed ? (
-              <button type="button" onClick={() => onRetry?.(item)} className="inline-flex items-center gap-0.5 text-red-500"><RiErrorWarningLine className="size-3" /> {tr(lang, "retry", "重试")}</button>
-            ) : item.queued || item.optimistic ? <RiTimeLine className="size-3" aria-label="queued" /> : <RiCheckLine className="size-3" aria-label="sent" /> : null}
+              <button type="button" onClick={() => onRetry?.(item)} className="inline-flex items-center gap-0.5 text-red-500"><CircleAlertIcon className="size-3" animated="shake" /> {tr(lang, "retry", "重试")}</button>
+            ) : item.queued || item.optimistic ? <SyncIcon className="size-3" animated="spin" aria-label="queued" /> : <CircleCheckIcon className="size-3" aria-label="sent" /> : null}
           </div>
         ) : null}
       </div>

@@ -1,19 +1,18 @@
 import {
-  RiAppStoreLine,
-  RiDeleteBin6Line,
-  RiDownload2Line,
-  RiErrorWarningLine,
-  RiPlayLine,
-  RiRefreshLine,
-  RiStopLine,
-  RiTerminalBoxLine,
-} from "@remixicon/react";
+  CircleAlertIcon,
+  CircleXIcon,
+  CompassIcon,
+  DownloadIcon,
+  LoaderIcon,
+  ServerIcon,
+  StoreIcon,
+  SyncIcon,
+} from "@app/components/KubaiIcon";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/base/buttons/button";
 import { Chip, type ChipColor } from "@/components/base/badges/chip";
 import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from "@/components/base/drawer/drawer";
 import { AlertDialog, Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
-import { Spinner } from "@/components/base/spinner/spinner";
 import { Switch } from "@/components/base/switch/switch";
 import { deleteApp, fetchAppLogs, fetchAppStatus, fetchApps, installApp, startApp, stopApp } from "@app/lib/apps";
 import type { AppCall, AppStatus, CatalogApp, InstalledApp } from "@app/lib/apps";
@@ -117,7 +116,7 @@ export function AppsPicker({ open, onClose, onOpen }: AppsPickerProps) {
     if (busy[app.id] || app.installed?.status === "installing") {
       return (
         <span className="flex items-center gap-1.5">
-          <Spinner className="size-3.5" />
+          <LoaderIcon className="size-3.5" animated="spin" />
           {t("apps.installing")}
         </span>
       );
@@ -128,7 +127,7 @@ export function AppsPicker({ open, onClose, onOpen }: AppsPickerProps) {
   return (
     <>
       <Modal isOpen onOpenChange={(value) => !value && onClose()} size="lg">
-        <ModalHeader title={t("apps.title")} description={t("apps.description")} icon={RiAppStoreLine} closeLabel={t("apps.close")} />
+        <ModalHeader title={t("apps.title")} description={t("apps.description")} icon={StoreIcon} closeLabel={t("apps.close")} />
         <ModalBody className="min-h-24">
           {failed ? (
             <div className="flex flex-col items-center gap-2 p-4 text-center">
@@ -139,7 +138,7 @@ export function AppsPicker({ open, onClose, onOpen }: AppsPickerProps) {
             </div>
           ) : !apps ? (
             <div className="grid place-items-center p-6">
-              <Spinner />
+              <LoaderIcon size={28} animated="spin" />
             </div>
           ) : apps.length === 0 ? (
             <p className="p-4 text-center text-body-2-regular text-text-tertiary">{t("apps.empty")}</p>
@@ -152,7 +151,7 @@ export function AppsPicker({ open, onClose, onOpen }: AppsPickerProps) {
                 <ul className="mb-2 rounded-xl border border-border-error-default p-2 text-caption-1-regular text-text-error-primary">
                   {failures.map((failure) => (
                     <li key={failure.id} className="flex items-start gap-1.5">
-                      <RiErrorWarningLine className="mt-0.5 size-3.5 shrink-0" />
+                      <CircleAlertIcon className="mt-0.5 size-3.5 shrink-0" animated="shake" />
                       <span className="min-w-0 break-words">
                         <bdi>{failure.id}</bdi> · {failure.message}
                       </span>
@@ -170,7 +169,7 @@ export function AppsPicker({ open, onClose, onOpen }: AppsPickerProps) {
                     <li key={app.id} className="rounded-2xl border border-border-button-default p-3">
                       <div className="flex items-start gap-3">
                         <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-background-secondary-default text-text-secondary">
-                          {app.icon ? <img src={app.icon} alt="" className="size-5 rounded" /> : <RiAppStoreLine className="size-4" />}
+                          {app.icon ? <img src={app.icon} alt="" className="size-5 rounded" /> : <StoreIcon className="size-4" />}
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
@@ -189,36 +188,36 @@ export function AppsPicker({ open, onClose, onOpen }: AppsPickerProps) {
                           <div className="mt-2 flex flex-wrap items-center gap-1.5">
                             {status === "running" ? (
                               <>
-                                <Button size="small" className="h-11" leadingIcon={RiAppStoreLine} onClick={() => onOpen(app)}>
+                                <Button size="small" className="h-11" leadingIcon={StoreIcon} onClick={() => onOpen(app)}>
                                   {t("apps.open")}
                                 </Button>
-                                <Button size="small" variant="secondary" className="h-11" leadingIcon={RiTerminalBoxLine} onClick={() => setLogsFor(app)}>
+                                <Button size="small" variant="secondary" className="h-11" leadingIcon={ServerIcon} onClick={() => setLogsFor(app)}>
                                   {t("apps.logs")}
                                 </Button>
-                                <Button size="small" variant="secondary" className="h-11" leadingIcon={RiStopLine} disabled={working} onClick={() => void mutate(app, () => stopApp(app.id))}>
+                                <Button size="small" variant="secondary" className="h-11" leadingIcon={CircleXIcon} disabled={working} onClick={() => void mutate(app, () => stopApp(app.id))}>
                                   {t("apps.stop")}
                                 </Button>
                               </>
                             ) : status === "stopped" ? (
                               <>
-                                <Button size="small" variant="secondary" className="h-11" leadingIcon={RiPlayLine} disabled={working} onClick={() => void mutate(app, () => startApp(app.id))}>
+                                <Button size="small" variant="secondary" className="h-11" leadingIcon={CompassIcon} disabled={working} onClick={() => void mutate(app, () => startApp(app.id))}>
                                   {t("apps.start")}
                                 </Button>
-                                <Button size="small" variant="secondary" className="h-11" leadingIcon={RiTerminalBoxLine} onClick={() => setLogsFor(app)}>
+                                <Button size="small" variant="secondary" className="h-11" leadingIcon={ServerIcon} onClick={() => setLogsFor(app)}>
                                   {t("apps.logs")}
                                 </Button>
                               </>
                             ) : status === "failed" ? (
                               <>
-                                <Button size="small" variant="secondary" className="h-11" leadingIcon={RiRefreshLine} disabled={working} onClick={() => void mutate(app, () => installApp(app.id), "installing")}>
+                                <Button size="small" variant="secondary" className="h-11" leadingIcon={SyncIcon} disabled={working} onClick={() => void mutate(app, () => installApp(app.id), "installing")}>
                                   {t("apps.retry")}
                                 </Button>
-                                <Button size="small" variant="secondary" className="h-11" leadingIcon={RiTerminalBoxLine} onClick={() => setLogsFor(app)}>
+                                <Button size="small" variant="secondary" className="h-11" leadingIcon={ServerIcon} onClick={() => setLogsFor(app)}>
                                   {t("apps.logs")}
                                 </Button>
                               </>
                             ) : (
-                              <Button size="small" className="h-11" leadingIcon={RiDownload2Line} disabled={installing} onClick={() => void mutate(app, () => installApp(app.id), "installing")}>
+                              <Button size="small" className="h-11" leadingIcon={DownloadIcon} disabled={installing} onClick={() => void mutate(app, () => installApp(app.id), "installing")}>
                                 {installLabel(app)}
                               </Button>
                             )}
@@ -227,7 +226,7 @@ export function AppsPicker({ open, onClose, onOpen }: AppsPickerProps) {
                                 size="small"
                                 variant="ghost"
                                 className="h-11"
-                                leadingIcon={RiDeleteBin6Line}
+                                leadingIcon={CircleXIcon}
                                 disabled={working}
                                 onClick={() => {
                                   setRemoveData(false);
@@ -248,7 +247,7 @@ export function AppsPicker({ open, onClose, onOpen }: AppsPickerProps) {
           )}
         </ModalBody>
         <ModalFooter>
-          <Button size="small" variant="secondary" leadingIcon={RiRefreshLine} onClick={() => setNonce((value) => value + 1)}>
+          <Button size="small" variant="secondary" leadingIcon={SyncIcon} onClick={() => setNonce((value) => value + 1)}>
             {t("apps.refresh")}
           </Button>
         </ModalFooter>
@@ -312,7 +311,7 @@ function AppLogs({ app, onClose }: { app: CatalogApp; onClose: () => void }) {
           </div>
         ) : logs === null ? (
           <div className="grid place-items-center p-6">
-            <Spinner />
+            <LoaderIcon size={28} animated="spin" />
           </div>
         ) : (
           <pre className="min-h-full overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-caption-1-regular text-text-secondary" dir="ltr">
@@ -321,7 +320,7 @@ function AppLogs({ app, onClose }: { app: CatalogApp; onClose: () => void }) {
         )}
       </DrawerBody>
       <DrawerFooter>
-        <Button size="small" variant="secondary" leadingIcon={RiRefreshLine} onClick={() => setNonce((value) => value + 1)}>
+        <Button size="small" variant="secondary" leadingIcon={SyncIcon} onClick={() => setNonce((value) => value + 1)}>
           {t("apps.refresh")}
         </Button>
       </DrawerFooter>

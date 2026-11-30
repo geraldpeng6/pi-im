@@ -1,5 +1,4 @@
-import { RiAddLine, RiAppStoreLine, RiPushpin2Line, RiSettings3Line, RiSparkling2Line } from "@remixicon/react";
-import { Avatar } from "@/components/base/avatar/avatar";
+import { BotIcon, CirclePlusIcon, PaperclipIcon, SettingsIcon, StoreIcon } from "@app/components/KubaiIcon";
 import { Button } from "@/components/base/buttons/button";
 import { IconButton } from "@/components/base/buttons/icon-button";
 import { pick, tr, type Lang } from "@app/lib/text";
@@ -28,7 +27,7 @@ export function BotRail({ bot, tasks, plugins, lang, connection, onNewTask, onOp
     <div className="flex h-full min-h-0 w-full flex-col">
       <header className="px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
-          <Avatar size="lg" initials="P" className="size-11 bg-neutral-950 text-white dark:bg-white dark:text-neutral-950" />
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"><BotIcon className="size-7" animated="bob" /></span>
           <div className="min-w-0 flex-1">
             <h1 className="text-title-2-semibold tracking-tight text-text-primary">Pi</h1>
             <p className="flex items-center gap-1.5 text-caption-2-regular text-text-tertiary">
@@ -36,10 +35,10 @@ export function BotRail({ bot, tasks, plugins, lang, connection, onNewTask, onOp
               {bot.busy ? tr(lang, "working", "工作中") : tr(lang, "durable bot · this Mac", "持久 bot · 本机")}
             </p>
           </div>
-          <IconButton aria-label={tr(lang, "Settings", "设置")} icon={RiSettings3Line} onClick={onSettings} />
-          {onClose ? <IconButton aria-label={tr(lang, "Close", "关闭")} icon={RiAddLine} className="rotate-45 md:hidden" onClick={onClose} /> : null}
+          <IconButton aria-label={tr(lang, "Settings", "设置")} icon={SettingsIcon} onClick={onSettings} />
+          {onClose ? <IconButton aria-label={tr(lang, "Close", "关闭")} icon={CirclePlusIcon} className="rotate-45 md:hidden" onClick={onClose} /> : null}
         </div>
-        <Button variant="primary" className="mt-4 w-full justify-center" leadingIcon={RiAddLine} onClick={onNewTask}>{tr(lang, "New task", "新任务")}</Button>
+        <Button variant="primary" className="mt-4 w-full justify-center" leadingIcon={CirclePlusIcon} onClick={onNewTask}>{tr(lang, "New task", "新任务")}</Button>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
@@ -47,7 +46,7 @@ export function BotRail({ bot, tasks, plugins, lang, connection, onNewTask, onOp
         {!tasks.length ? <p className="px-2 py-1 text-caption-1-regular text-text-tertiary">{tr(lang, "One continuous chat. A new task starts a fresh context.", "一个连续对话；新任务会开启新上下文。")}</p> : null}
         {tasks.slice(0, 12).map((task) => (
           <button key={task.id} type="button" onClick={() => onOpenTask(task.id)} className="mb-0.5 flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left hover:bg-background-secondary-default">
-            <RiPushpin2Line className="size-3.5 shrink-0 text-text-quaternary" />
+            <PaperclipIcon className="size-3.5 shrink-0 text-text-quaternary" />
             <span className="min-w-0 flex-1 truncate text-caption-1-regular text-text-secondary">{task.title}</span>
             <span className="shrink-0 text-caption-2-regular text-text-tertiary">{new Date(task.at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
           </button>
@@ -58,7 +57,7 @@ export function BotRail({ bot, tasks, plugins, lang, connection, onNewTask, onOp
         {plugins.map((plugin) => (
           <button key={plugin.id} type="button" onClick={() => onOpenPlugin(plugin.id)} className="mb-0.5 flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-background-secondary-default">
             <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-background-secondary-default text-text-secondary">
-              {plugin.icon ? <img src={`/plugins/${plugin.id}/${plugin.icon}`} alt="" className="size-4" /> : <RiSparkling2Line className="size-4" />}
+              {plugin.icon ? <img src={`/plugins/${plugin.id}/${plugin.icon}`} alt="" className="size-4" /> : <BotIcon className="size-4" />}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-caption-1-semibold text-text-primary">{pick(lang, plugin.name)}</span>
@@ -70,7 +69,7 @@ export function BotRail({ bot, tasks, plugins, lang, connection, onNewTask, onOp
         <p className="px-2 pb-1 pt-4 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">{t("apps.title")}</p>
         <button type="button" onClick={onOpenApps} className="mb-0.5 flex min-h-11 w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-background-secondary-default">
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-background-secondary-default text-text-secondary">
-            <RiAppStoreLine className="size-4" />
+            <StoreIcon className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-caption-1-semibold text-text-primary">{t("apps.store")}</span>
@@ -81,7 +80,7 @@ export function BotRail({ bot, tasks, plugins, lang, connection, onNewTask, onOp
 
       <footer className="flex items-center justify-between border-t border-border-button-default/60 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-caption-2-regular text-text-tertiary">
         <span>{tr(lang, "durable · survives restarts", "持久 · 重启不丢")}</span>
-        <button type="button" onClick={onSettings} className="hover:text-text-secondary">{tr(lang, "settings", "设置")}</button>
+        <button type="button" onClick={onSettings} className="inline-flex items-center gap-1 hover:text-text-secondary"><SettingsIcon className="size-3.5" /> {tr(lang, "settings", "设置")}</button>
       </footer>
     </div>
   );

@@ -1,9 +1,8 @@
-import { RiPlugLine } from "@remixicon/react";
+import { CompassIcon, LoaderIcon } from "@app/components/KubaiIcon";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CloseButton } from "@/components/base/buttons/close-button";
 import { Button } from "@/components/base/buttons/button";
-import { Spinner } from "@/components/base/spinner/spinner";
 import { cx } from "@/utils/cx";
 import { callPluginTool } from "@app/lib/plugin";
 import type { PluginLayout, PluginSummary } from "@app/lib/plugin";
@@ -184,7 +183,7 @@ export function PluginHost({ plugin, lang, theme, labels, onClose, onSay, onLayo
       >
         <header className="flex shrink-0 items-center gap-2 border-b border-border-button-default ps-4 pe-2 py-2">
           <span className="grid size-7 shrink-0 place-items-center rounded-md bg-background-secondary-default text-text-secondary">
-            <RiPlugLine className="size-4" />
+            <CompassIcon className="size-4" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-title-3-semibold text-text-primary">{title}</h2>
@@ -213,7 +212,7 @@ export function PluginHost({ plugin, lang, theme, labels, onClose, onSay, onLayo
           {!loaded && !failed ? (
             <div className="absolute inset-0 grid place-items-center gap-2 bg-background-primary-default">
               <div className="flex flex-col items-center gap-2 text-text-tertiary">
-                <Spinner />
+                <LoaderIcon size={28} animated="spin" />
                 <span className="text-caption-1-regular">{labels.loading}</span>
               </div>
             </div>

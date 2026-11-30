@@ -1,6 +1,5 @@
-import { RiArrowDownSLine, RiCheckLine, RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
+import { ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, LoaderIcon, SyncIcon } from "@app/components/KubaiIcon";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Spinner } from "@/components/base/spinner/spinner";
 import { cx } from "@/utils/cx";
 
 export type ExecutionStepKind = "thinking" | "tool";
@@ -86,9 +85,9 @@ export function useElapsed(startedAt: number | Date, running: boolean): number {
 }
 
 function StatusIcon({ status }: { status: ExecutionStepStatus }) {
-  if (status === "running") return <Spinner size="xs" aria-hidden className="text-text-tertiary" />;
-  if (status === "error") return <RiErrorWarningLine className="size-3.5 shrink-0 text-foreground-icon-error" aria-hidden />;
-  return <RiCheckLine className="size-3.5 shrink-0 text-foreground-icon-tertiary" aria-hidden />;
+  if (status === "running") return <LoaderIcon size={16} animated="spin" className="text-text-tertiary" />;
+  if (status === "error") return <CircleAlertIcon className="size-3.5 shrink-0 text-foreground-icon-error" animated="shake" />;
+  return <CircleCheckIcon className="size-3.5 shrink-0 text-foreground-icon-tertiary" />;
 }
 
 function currentLine(steps: readonly ExecutionStep[], running: boolean, thinking: string, fallback: string): string {
@@ -153,11 +152,11 @@ export function ExecutionFold({
       >
         <span className="grid size-6 shrink-0 place-items-center rounded-md bg-background-secondary-default">
           {running ? (
-            <Spinner size="sm" aria-hidden className="text-text-secondary" />
+            <LoaderIcon size={24} animated="spin" className="text-text-secondary" />
           ) : errored ? (
-            <RiErrorWarningLine className="size-3.5 text-foreground-icon-error" aria-hidden />
+            <CircleAlertIcon className="size-3.5 text-foreground-icon-error" animated="shake" />
           ) : (
-            <RiCheckLine className="size-3.5 text-foreground-icon-tertiary" aria-hidden />
+            <CircleCheckIcon className="size-3.5 text-foreground-icon-tertiary" />
           )}
         </span>
         <span className="min-w-0 flex-1">
@@ -176,8 +175,8 @@ export function ExecutionFold({
             </span>
           ) : null}
         </span>
-        <RiArrowDownSLine
-          className={cx("size-4 shrink-0 text-text-tertiary transition-transform motion-reduce:transition-none", open && "rotate-180")}
+        <ChevronRightIcon
+          className={cx("size-4 shrink-0 text-text-tertiary transition-transform motion-reduce:transition-none", open && "rotate-90")}
           aria-hidden
         />
       </button>
@@ -228,7 +227,7 @@ export function ExecutionFold({
                 onClick={onRetry}
                 className="mt-2 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-caption-1-medium text-text-error-primary outline-none hover:bg-background-tertiary-error focus-visible:ring-2 focus-visible:ring-border-focus-ring"
               >
-                <RiRefreshLine className="size-3.5" aria-hidden />
+                <SyncIcon className="size-3.5" animated="spin" />
                 {labels.retry ?? "retry"}
               </button>
             ) : null}

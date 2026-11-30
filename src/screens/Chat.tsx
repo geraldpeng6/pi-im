@@ -1,4 +1,4 @@
-import { RiArrowLeftLine, RiMoreLine, RiPulseLine, RiRefreshLine, RiTimeLine } from "@remixicon/react";
+import { ChevronLeftIcon, MenuIcon, SignalIcon, SyncIcon } from "@app/components/KubaiIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgentThinking } from "@/components/application/agent-thinking/agent-thinking";
 import { Avatar } from "@/components/base/avatar/avatar";
@@ -17,6 +17,10 @@ import type { ChatItem, ChatLive, Settings, View } from "@app/lib/types";
 import { cx } from "@/utils/cx";
 
 const emptyLive: ChatLive = { busy: false, inbox: [], usage: { input: 0, output: 0, total: 0 } };
+
+function PluginsGlyph({ className }: { className?: string }) {
+  return <SignalIcon className={cx(className, "kubai-pulse")} />;
+}
 
 interface ChatProps {
   bot: BotState;
@@ -198,7 +202,7 @@ export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRa
   return (
     <section className="relative flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-background-secondary-default/40">
       <header className="z-10 flex items-center gap-2 border-b border-border-button-default/70 bg-background-primary-default/85 px-2 py-2 backdrop-blur-xl sm:px-3">
-        <IconButton size="small" aria-label="Menu" icon={RiArrowLeftLine} onClick={onOpenRail} className="shrink-0 border-0 bg-transparent shadow-none md:hidden" />
+        <IconButton size="small" aria-label="Menu" icon={ChevronLeftIcon} onClick={onOpenRail} className="shrink-0 border-0 bg-transparent shadow-none md:hidden" />
         <Avatar size="md" initials="P" className="size-8 bg-neutral-950 text-caption-1-semibold text-white dark:bg-white dark:text-neutral-950" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-body-2-semibold text-text-primary">Pi</p>
@@ -208,8 +212,8 @@ export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRa
             {plugins.length ? <span>· {plugins.length} {tr(lang, "plugins", "插件")}</span> : null}
           </p>
         </div>
-        <IconButton size="small" aria-label="Plugins" icon={RiPulseLine} onClick={() => setMenu(true)} className="shrink-0 border-0 bg-transparent shadow-none" />
-        <IconButton size="small" aria-label="Menu" icon={RiMoreLine} onClick={onNewTask} className="hidden shrink-0 border-0 bg-transparent shadow-none sm:inline-flex" />
+        <IconButton size="small" aria-label="Plugins" icon={PluginsGlyph} onClick={() => setMenu(true)} className="shrink-0 border-0 bg-transparent shadow-none" />
+        <IconButton size="small" aria-label="Menu" icon={MenuIcon} onClick={onNewTask} className="hidden shrink-0 border-0 bg-transparent shadow-none sm:inline-flex" />
       </header>
 
       <div ref={scroller} onScroll={onScroll} role="log" aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-4 sm:px-5">
@@ -235,7 +239,7 @@ export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRa
 
           {live.inbox.length ? (
             <div className="mb-3 space-y-1.5 rounded-2xl border border-dashed border-border-button-default bg-background-primary-default/60 p-2">
-              <div className="flex items-center gap-1 px-1 text-caption-2-medium text-text-tertiary"><RiTimeLine className="size-3" /> {tr(lang, "queued", "排队中")}</div>
+              <div className="flex items-center gap-1 px-1 text-caption-2-medium text-text-tertiary"><SyncIcon className="size-3" animated="spin" /> {tr(lang, "queued", "排队中")}</div>
               {live.inbox.map((row) => (
                 <div key={row.id} className="flex items-center gap-2 rounded-xl bg-background-secondary-default px-2.5 py-1.5">
                   <span className="min-w-0 flex-1 truncate text-caption-1-regular text-text-secondary">{row.content}</span>
@@ -248,7 +252,7 @@ export function Chat({ bot, settings, lang, plugins, jumpTo, onNewTask, onOpenRa
           {live.runFailure ? (
             <div className="mb-3 flex items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50/80 px-3 py-2 text-caption-1-regular text-red-700 dark:bg-red-950/30">
               <span className="capitalize">{live.runFailure.reason.replaceAll("_", " ")}</span>
-              <button type="button" className="ml-1 inline-flex items-center gap-1 font-medium" onClick={() => { const last = [...items].reverse().find((i) => i.role === "user"); if (last) retry(last); }}><RiRefreshLine className="size-3.5" /> {tr(lang, "retry", "重试")}</button>
+              <button type="button" className="ml-1 inline-flex items-center gap-1 font-medium" onClick={() => { const last = [...items].reverse().find((i) => i.role === "user"); if (last) retry(last); }}><SyncIcon className="size-3.5" animated="spin" /> {tr(lang, "retry", "重试")}</button>
             </div>
           ) : null}
 

@@ -1047,3 +1047,108 @@ input[type="search"]::-webkit-search-cancel-button {
     box-shadow: inset 0 0 0 2px var(--color-border-button-hover);
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Kubai icon motion
+ *
+ * Subtle, loopable states for the illustrated glyphs. Every animation is off
+ * under reduced motion; the glyph keeps its colour and size.
+ * --------------------------------------------------------------------------- */
+.kubai-icon {
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  vertical-align: middle;
+}
+
+.kubai-spin,
+.kubai-pulse,
+.kubai-shake {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+@keyframes kubai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kubai-pulse {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.78;
+  }
+}
+
+@keyframes kubai-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes kubai-shake {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  68% {
+    transform: rotate(-10deg);
+  }
+  76% {
+    transform: rotate(9deg);
+  }
+  84% {
+    transform: rotate(-6deg);
+  }
+  92% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes kubai-send {
+  0% {
+    transform: translate(-3px, 3px);
+    opacity: 0;
+  }
+  30%,
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(5px, -5px);
+    opacity: 0;
+  }
+}
+
+.kubai-spin {
+  animation: kubai-spin 1.8s linear infinite;
+}
+
+.kubai-pulse {
+  animation: kubai-pulse 1.6s ease-in-out infinite;
+}
+
+.kubai-bob {
+  animation: kubai-bob 1.4s ease-in-out infinite;
+}
+
+.kubai-shake {
+  animation: kubai-shake 1.8s ease-in-out infinite;
+}
+
+.kubai-send {
+  animation: kubai-send 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kubai-spin,
+  .kubai-pulse,
+  .kubai-bob,
+  .kubai-shake,
+  .kubai-send {
+    animation: none;
+  }
+}
