@@ -113,3 +113,7 @@ public/        manifest, service worker, icons, offline page
 - A caller gets the agent's shell and filesystem access in the work dir. Default bind is loopback; expose it through Tailscale Serve (tailnet-only) or your own TLS proxy. `IM_AUTH=none` trusts whatever can reach the port.
 - Single-user, single-device design. Native Web Push is not wired; alerts need the app open. There is no per-chat model picker (the `set_chat_title` tool is the only agent-side app tool).
 - SQLite is single-process; run one server per data directory.
+
+## License
+
+Apache-2.0, see [LICENSE](LICENSE).
