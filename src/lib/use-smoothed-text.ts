@@ -30,5 +30,8 @@ export function useSmoothedText(text: string, complete = false): string {
     };
   }, [text, complete]);
 
-  return text.slice(0, Math.min(shown, text.length));
+  const cut = Math.min(shown, text.length);
+  // Keep a trailing surrogate pair whole; one frame without the emoji is cheaper than a replacement glyph.
+  const high = text.charCodeAt(cut - 1);
+  return text.slice(0, cut - (high >= 0xd800 && high <= 0xdbff ? 1 : 0));
 }
